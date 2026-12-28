@@ -1,0 +1,32 @@
+[
+  {
+    "_id": "~4468784",
+    "_type": "Alert",
+    "_createdBy": "workflows@soar.labo",
+    "_createdAt": 1798476049122,
+    "type": "integrite",
+    "source": "wazuh",
+    "sourceRef": "1798476018.245411",
+    "title": "Fichier à revoir sur victime",
+    "description": "Aucun fichier signalé comme malveillant. Aucune action sur la machine.\n\n| Fichier | Verdict | OTX | VirusTotal |\n| --- | --- | --- | --- |\n| /srv/depot/notes-1798476019.txt | sans signalement | Pulses = Number of pulses: 0, Pulses that have a malicious tag: 0 (info) | aucun signalement |",
+    "severity": 1,
+    "severityLabel": "LOW",
+    "date": 1798476048920,
+    "tags": [
+      "agent:001",
+      "fichier-a-revoir"
+    ],
+    "tlp": 2,
+    "tlpLabel": "AMBER",
+    "pap": 2,
+    "papLabel": "AMBER",
+    "follow": true,
+    "customFields": [],
+    "observableCount": 0,
+    "status": "New",
+    "stage": "New",
+    "extraData": {},
+    "newDate": 1798476048972,
+    "timeToDetect": 52
+  }
+]

@@ -1,0 +1,1089 @@
+{
+  "id": "soarWf1SshBrute1",
+  "name": "Workflow 1 - Bloquer une force brute SSH",
+  "nodes": [
+    {
+      "id": "ac275002-a5a8-5724-b98a-a1fc6a6b66d7",
+      "name": "Alerte Wazuh",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ssh-force-brute",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "5f0a3c1e-0001-4a55-9c1e-50a200000001",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarWebhook00001",
+          "name": "SOAR - jeton des webhooks"
+        }
+      }
+    },
+    {
+      "id": "9455bc82-b166-5e69-8345-6b98f669378e",
+      "name": "Normaliser l’alerte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Séquence, WCP-1 : garder seulement les champs utiles, et les contrôler.\n// Le contenu d'une alerte vient en partie de l'attaquant : rien n'est repris sans filtre.\nconst a = $input.first().json.body;\nconst ip = String(a.data?.srcip ?? '');\nconst octets = ip.split('.').map(Number);\nif (!/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(ip) || octets.some(o => o > 255)) throw new Error('IP source absente ou invalide');\nconst agent = String(a.agent?.id ?? '');\nif (!/^\\d{3,}$/.test(agent) || agent === '000') throw new Error('Agent absent ou invalide');\nconst propre = v => String(v ?? '').replace(/[^\\w.@-]/g, '_').slice(0, 64);\nconst phrase = v => String(v ?? '').replace(/[^\\w .,:+()-]/g, ' ').slice(0, 160);\n\nconst [x, y] = octets;\nconst privee = x === 10 || x === 127 || x === 0 || x >= 224 || (x === 172 && y >= 16 && y <= 31)\n  || (x === 192 && y === 168) || (x === 169 && y === 254) || (x === 100 && y >= 64 && y <= 127);\nconst regle = String(a.rule?.id ?? '');\nreturn [{ json: {\n  alerte: propre(a.id), regle, niveau: Number(a.rule?.level ?? 0),\n  description: phrase(a.rule?.description),\n  date: phrase(a.timestamp),\n  agent, machine: propre(a.agent?.name), ip, ip_publique: !privee,\n  compte: propre(a.data?.dstuser ?? a.data?.srcuser) || 'inconnu',\n  connexion_reussie: regle === '40112',\n  simulation: a.soar_simulation === true,\n  recu: Date.now(),\n} }];"
+      }
+    },
+    {
+      "id": "22502f83-fdec-5054-a376-d9b9c04a5fbe",
+      "name": "Chercher un dossier récent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://thehive:9000/thehive/api/v1/query",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: [ { _name: 'listCase' }, { _name: 'filter', _and: [ { _field: 'tags', _value: 'ip:' + $json.ip }, { _field: 'tags', _value: 'ssh-force-brute' }, { _gt: { _field: '_createdAt', _value: Date.now() - 600000 } } ] }, { _name: 'sort', _fields: [ { _createdAt: 'desc' } ] }, { _name: 'page', from: 0, to: 1 } ] }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "e4f01c9f-3509-5eee-9c9e-0489ed6db9e7",
+      "name": "Dossier déjà ouvert ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.body.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bccf6bdc-fe7c-5946-817d-1575617c9ad8",
+      "name": "Commenter le dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $json.body[0]._id }}/comment",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: 'Nouvelle alerte ' + $('Normaliser l’alerte').first().json.alerte + ' pour la même IP : règle ' + $('Normaliser l’alerte').first().json.regle + ', ' + $('Normaliser l’alerte').first().json.description + ' (' + $('Normaliser l’alerte').first().json.date + '). Aucun second dossier ouvert.' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "856b85c7-c1dc-5b7f-a5de-c86a7e6f269a",
+      "name": "Connexion réussie entre-temps ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Normaliser l’alerte').first().json.connexion_reussie && !$('Chercher un dossier récent').first().json.body[0].tags.includes('connexion-reussie') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6af0f23c-cb39-5f84-8cb9-137b4ae1e849",
+      "name": "IP source publique ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Normaliser l’alerte').first().json.ip_publique }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5f5d00f7-28bc-5363-84e8-e1d119b15596",
+      "name": "Lister les analyseurs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://cortex:9001/cortex/api/analyzer?range=all",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCortex000001",
+          "name": "SOAR - Cortex"
+        }
+      }
+    },
+    {
+      "id": "97f6a726-feba-5699-b58b-82d84881f52d",
+      "name": "Cortex : OTX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://cortex:9001/cortex/api/analyzer/{{ ($json.body ?? []).find(a => a.name.startsWith('OTXQuery'))?.id ?? 'absent' }}/run",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ data: $('Normaliser l’alerte').first().json.ip, dataType: 'ip', tlp: 1, pap: 1, message: 'Alerte ' + $('Normaliser l’alerte').first().json.alerte }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCortex000001",
+          "name": "SOAR - Cortex"
+        }
+      }
+    },
+    {
+      "id": "25beca4d-6afa-5286-82d5-4bd9ee2066c9",
+      "name": "Cortex : AbuseIPDB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://cortex:9001/cortex/api/analyzer/{{ ($json.body ?? []).find(a => a.name.startsWith('AbuseIPDB'))?.id ?? 'absent' }}/run",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ data: $('Normaliser l’alerte').first().json.ip, dataType: 'ip', tlp: 1, pap: 1, message: 'Alerte ' + $('Normaliser l’alerte').first().json.alerte }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCortex000001",
+          "name": "SOAR - Cortex"
+        }
+      }
+    },
+    {
+      "id": "5281c275-f579-5fe7-961c-67b5a95fdd72",
+      "name": "Réunir les deux analyses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1560,
+        300
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      }
+    },
+    {
+      "id": "5b70c78a-a362-5cab-8ee2-394ad272a5e0",
+      "name": "Attendre les rapports",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=http://cortex:9001/cortex/api/job/{{ $json.id ?? 'absent' }}/waitreport?atMost=90second",
+        "options": {
+          "timeout": 100000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCortex000001",
+          "name": "SOAR - Cortex"
+        }
+      }
+    },
+    {
+      "id": "81f20d7e-b9d8-5168-80bf-d723989ba4a5",
+      "name": "Calculer un score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Synchronisation, WCP-3 : les deux analyses sont terminées ou déclarées indisponibles.\nconst noms = ['OTX', 'AbuseIPDB'];\nconst rapports = $input.all().map(i => i.json);\nconst lignes = [];\nlet score = 0, disponibles = 0;\nnoms.forEach((nom, i) => {\n  const r = rapports[i] ?? {};\n  if (r.status !== 'Success') { lignes.push(`${nom} : indisponible`); return; }\n  disponibles++;\n  const taxo = r.report?.summary?.taxonomies ?? [];\n  const pire = Math.max(0, ...taxo.map(t => ({ malicious: 2, suspicious: 1 }[t.level] ?? 0)));\n  score += pire;\n  lignes.push(`${nom} : ${taxo.map(t => `${t.predicate} = ${t.value} (${t.level})`).join(', ') || 'aucun signalement'}`);\n});\n// Sans réponse, on dit « inconnue », jamais « saine ».\nconst avis = disponibles === 0 ? 'réputation inconnue' : score >= 2 ? 'IP signalée comme malveillante'\n  : score === 1 ? 'IP suspecte' : 'IP sans signalement';\nreturn [{ json: { avis, score, details: lignes.join('\\n- ') } }];"
+      }
+    },
+    {
+      "id": "029185cd-a3c5-573e-b7fc-ad3225a7fc48",
+      "name": "Noter « IP privée »",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        560
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { avis: 'IP privée, sans réputation à chercher', score: 0, details: 'Aucune source externe interrogée' } }];"
+      }
+    },
+    {
+      "id": "1276f078-a055-5e8e-a1b8-824543ffac6f",
+      "name": "Ouvrir le dossier TheHive",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2240,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://thehive:9000/thehive/api/v1/case",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: ($('Normaliser l’alerte').first().json.simulation ? '[ALERTE SIMULÉE] ' : '') + 'Force brute SSH sur ' + $('Normaliser l’alerte').first().json.machine + ' depuis ' + $('Normaliser l’alerte').first().json.ip, severity: $('Normaliser l’alerte').first().json.connexion_reussie || $json.score >= 2 ? 3 : 2, tlp: 2, pap: 2, tags: ['ssh-force-brute', 'ip:' + $('Normaliser l’alerte').first().json.ip, 'T1110.001'].concat($('Normaliser l’alerte').first().json.connexion_reussie ? ['T1078.003', 'T1021.004'] : [], $('Normaliser l’alerte').first().json.simulation ? ['alerte-simulee'] : []), description: ['**Alerte Wazuh** ' + $('Normaliser l’alerte').first().json.alerte, '- Règle ' + $('Normaliser l’alerte').first().json.regle + ' (niveau ' + $('Normaliser l’alerte').first().json.niveau + ') : ' + $('Normaliser l’alerte').first().json.description, '- Date : ' + $('Normaliser l’alerte').first().json.date, '- Machine : ' + $('Normaliser l’alerte').first().json.machine + ' (agent ' + $('Normaliser l’alerte').first().json.agent + ')', '- IP source : ' + $('Normaliser l’alerte').first().json.ip, '- Compte visé : ' + $('Normaliser l’alerte').first().json.compte, '', '**Enrichissement** : ' + $json.avis, '- ' + $json.details, '', 'Dossier ouvert par le workflow 1 (n8n), exécution ' + $execution.id].join('\\n') }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "df4fdfc2-bcef-51c8-a056-c3ea970cbf81",
+      "name": "Joindre l’IP au dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2460,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $json._id }}/observable",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ dataType: 'ip', data: $('Normaliser l’alerte').first().json.ip, tlp: 2, pap: 2, ioc: true, tags: ['source'], message: 'Source de la force brute' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "cad7038d-8e11-5746-8bab-77b1c1f29b19",
+      "name": "Ouvrir une session Wazuh",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2680,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://wazuh.manager:55000/security/user/authenticate",
+        "options": {
+          "allowUnauthorizedCerts": true
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth"
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "soarWazuhApi0001",
+          "name": "SOAR - API Wazuh"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "d953362e-2c58-55f3-9f50-9797694ad666",
+      "name": "Bloquer l’IP 10 minutes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2900,
+        400
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://wazuh.manager:55000/active-response?agents_list={{ $('Normaliser l’alerte').first().json.agent }}",
+        "options": {
+          "allowUnauthorizedCerts": true
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ command: 'firewall-drop600', arguments: [], alert: { data: { srcip: $('Normaliser l’alerte').first().json.ip } } }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.data.token }}"
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1cda42c1-aadf-585f-89c7-6a3ffb6e9d87",
+      "name": "Attendre 5 secondes",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3120,
+        400
+      ],
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "webhookId": "5f0a3c1e-0001-4a55-9c1e-50a200000002"
+    },
+    {
+      "id": "d8dfa5ce-713f-50d3-b02e-3e21f99e0221",
+      "name": "Relire le journal de réponse",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3340,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://wazuh.indexer:9200/wazuh-alerts-*/_search",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ size: 1, sort: [{ timestamp: 'desc' }], query: { bool: { filter: [ { term: { 'rule.id': '651' } }, { term: { 'agent.id': $('Normaliser l’alerte').first().json.agent } }, { term: { 'data.parameters.alert.data.srcip': $('Normaliser l’alerte').first().json.ip } }, { range: { timestamp: { gte: $('Normaliser l’alerte').first().json.recu - 5000 } } } ] } } }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "soarIndexeur0001",
+          "name": "SOAR - indexeur Wazuh"
+        }
+      }
+    },
+    {
+      "id": "89f9bdb6-9d2c-5ae4-b49c-bafd4a9ae167",
+      "name": "Blocage confirmé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3560,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ ($json.hits?.hits ?? []).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ddc8d004-6156-5ec7-8486-7f12853d09c8",
+      "name": "Encore un essai ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3560,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $runIndex < 5 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a9fc45a1-513d-5d9a-94ba-218d0153c094",
+      "name": "Consigner le blocage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3800,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ ($('Ouvrir le dossier TheHive').isExecuted ? $('Ouvrir le dossier TheHive').first().json._id : $('Chercher un dossier récent').first().json.body[0]._id) }}/comment",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: 'Blocage confirmé par l’agent de ' + $('Normaliser l’alerte').first().json.machine + ' : règle Wazuh 651, ' + $json.hits.hits[0]._source.timestamp + ', alerte ' + $json.hits.hits[0]._source.id + '. Il sera levé après 10 minutes.' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "66a4240d-5244-53de-b54f-278e850db526",
+      "name": "Alerter l’analyste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3800,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ ($('Ouvrir le dossier TheHive').isExecuted ? $('Ouvrir le dossier TheHive').first().json._id : $('Chercher un dossier récent').first().json.body[0]._id) }}/task",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: 'Bloquer ' + $('Normaliser l’alerte').first().json.ip + ' à la main', group: 'Réponse', mandatory: true, description: 'Le blocage automatique n’a pas été confirmé après 6 contrôles. Vérifier l’agent et le pare-feu de ' + $('Normaliser l’alerte').first().json.machine + '.' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "fbd9b4ac-418e-5347-a1a7-7d82c1c9f129",
+      "name": "Passer le dossier en gravité haute",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4240,
+        60
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ ($('Ouvrir le dossier TheHive').isExecuted ? $('Ouvrir le dossier TheHive').first().json._id : $('Chercher un dossier récent').first().json.body[0]._id) }}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ severity: 3, status: 'InProgress', summary: 'Connexion réussie après la force brute : compte à remettre en sécurité.', addTags: ['T1078.003', 'T1021.004', 'connexion-reussie'] }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "96676329-02ab-5fc2-9e8f-67d7acdeca38",
+      "name": "Connexion réussie ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4020,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Normaliser l’alerte').first().json.connexion_reussie }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "88d50827-c7a5-5a19-8140-7f380fb2effa",
+      "name": "Demander un nouveau mot de passe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4460,
+        60
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ ($('Ouvrir le dossier TheHive').isExecuted ? $('Ouvrir le dossier TheHive').first().json._id : $('Chercher un dossier récent').first().json.body[0]._id) }}/task",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: 'Changer le mot de passe de ' + $('Normaliser l’alerte').first().json.compte + ' et relire ses sessions', group: 'Remédiation', mandatory: true, description: 'Une connexion a réussi après les échecs : le compte est compromis. Changer le mot de passe, fermer les sessions, puis clore le dossier.' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "6de808c6-ee2c-5f15-95f0-cf459d66ac37",
+      "name": "Clore le dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4240,
+        400
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ ($('Ouvrir le dossier TheHive').isExecuted ? $('Ouvrir le dossier TheHive').first().json._id : $('Chercher un dossier récent').first().json.body[0]._id) }}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'TruePositive', impactStatus: 'NoImpact', summary: 'Force brute sans connexion réussie. ' + $('Normaliser l’alerte').first().json.ip + ' bloquée 10 minutes sur ' + $('Normaliser l’alerte').first().json.machine + ', blocage confirmé par l’agent.' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Alerte Wazuh": {
+      "main": [
+        [
+          {
+            "node": "Normaliser l’alerte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser l’alerte": {
+      "main": [
+        [
+          {
+            "node": "Chercher un dossier récent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher un dossier récent": {
+      "main": [
+        [
+          {
+            "node": "Dossier déjà ouvert ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commenter le dossier": {
+      "main": [
+        [
+          {
+            "node": "Connexion réussie entre-temps ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lister les analyseurs": {
+      "main": [
+        [
+          {
+            "node": "Cortex : OTX",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Cortex : AbuseIPDB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réunir les deux analyses": {
+      "main": [
+        [
+          {
+            "node": "Attendre les rapports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre les rapports": {
+      "main": [
+        [
+          {
+            "node": "Calculer un score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculer un score": {
+      "main": [
+        [
+          {
+            "node": "Ouvrir le dossier TheHive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Noter « IP privée »": {
+      "main": [
+        [
+          {
+            "node": "Ouvrir le dossier TheHive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ouvrir le dossier TheHive": {
+      "main": [
+        [
+          {
+            "node": "Joindre l’IP au dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Joindre l’IP au dossier": {
+      "main": [
+        [
+          {
+            "node": "Ouvrir une session Wazuh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ouvrir une session Wazuh": {
+      "main": [
+        [
+          {
+            "node": "Bloquer l’IP 10 minutes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bloquer l’IP 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Attendre 5 secondes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre 5 secondes": {
+      "main": [
+        [
+          {
+            "node": "Relire le journal de réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relire le journal de réponse": {
+      "main": [
+        [
+          {
+            "node": "Blocage confirmé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consigner le blocage": {
+      "main": [
+        [
+          {
+            "node": "Connexion réussie ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passer le dossier en gravité haute": {
+      "main": [
+        [
+          {
+            "node": "Demander un nouveau mot de passe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dossier déjà ouvert ?": {
+      "main": [
+        [
+          {
+            "node": "Commenter le dossier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IP source publique ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Connexion réussie entre-temps ?": {
+      "main": [
+        [
+          {
+            "node": "Passer le dossier en gravité haute",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IP source publique ?": {
+      "main": [
+        [
+          {
+            "node": "Lister les analyseurs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Noter « IP privée »",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cortex : OTX": {
+      "main": [
+        [
+          {
+            "node": "Réunir les deux analyses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cortex : AbuseIPDB": {
+      "main": [
+        [
+          {
+            "node": "Réunir les deux analyses",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Blocage confirmé ?": {
+      "main": [
+        [
+          {
+            "node": "Consigner le blocage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Encore un essai ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encore un essai ?": {
+      "main": [
+        [
+          {
+            "node": "Attendre 5 secondes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alerter l’analyste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Connexion réussie ?": {
+      "main": [
+        [
+          {
+            "node": "Passer le dossier en gravité haute",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clore le dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "timezone": "Africa/Tunis"
+  }
+}

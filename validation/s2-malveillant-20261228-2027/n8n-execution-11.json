@@ -1,0 +1,346 @@
+{
+  "id": "11",
+  "workflow": "Workflow 2 - Isoler un fichier malveillant",
+  "statut": "success",
+  "debut": "2026-12-28T19:28:27.210Z",
+  "fin": "2026-12-28T19:28:28.175Z",
+  "erreur": null,
+  "noeuds": {
+    "Alerte d’intégrité": [
+      {
+        "duree_ms": 0,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "headers": {
+                "accept-encoding": "identity",
+                "content-length": "1074",
+                "host": "n8n:5678",
+                "user-agent": "Python-urllib/3.10",
+                "content-type": "application/json",
+                "x-soar-token": "***",
+                "connection": "close"
+              },
+              "params": {},
+              "query": {},
+              "body": {
+                "timestamp": "2026-12-28T19:27:48.113+0000",
+                "rule": {
+                  "level": 5,
+                  "description": "File added to the system.",
+                  "id": "554",
+                  "firedtimes": 2,
+                  "mail": false,
+                  "groups": [
+                    "ossec",
+                    "syscheck",
+                    "syscheck_entry_added",
+                    "syscheck_file"
+                  ],
+                  "pci_dss": [
+                    "11.5"
+                  ],
+                  "gpg13": [
+                    "4.11"
+                  ],
+                  "gdpr": [
+                    "II_5.1.f"
+                  ],
+                  "hipaa": [
+                    "164.312.c.1",
+                    "164.312.c.2"
+                  ],
+                  "nist_800_53": [
+                    "SI.7"
+                  ],
+                  "tsc": [
+                    "PI1.4",
+                    "PI1.5",
+                    "CC6.1",
+                    "CC6.8",
+                    "CC7.2",
+                    "CC7.3"
+                  ]
+                },
+                "agent": {
+                  "id": "001",
+                  "name": "victime",
+                  "ip": "192.168.42.20"
+                },
+                "manager": {
+                  "name": "wazuh.manager"
+                },
+                "id": "1798486068.385098",
+                "full_log": "File '/etc/cron.d/mise-a-jour' added\nMode: realtime\n",
+                "syscheck": {
+                  "path": "/etc/cron.d/mise-a-jour",
+                  "mode": "realtime",
+                  "size_after": "43",
+                  "perm_after": "rw-r--r--",
+                  "uid_after": "0",
+                  "gid_after": "0",
+                  "md5_after": "ee92bca78a79f3fe324e6b015bbf806d",
+                  "sha1_after": "fd5ea8cf9d449e9f833ba2b8f83ac2a9adeaa710",
+                  "sha256_after": "33dd79c252ba88b0749c51379901ecb736d60b824c4df1839cbfe0a627d2583c",
+                  "uname_after": "root",
+                  "gname_after": "root",
+                  "mtime_after": "2026-12-28T19:27:48",
+                  "inode_after": 85340,
+                  "event": "added"
+                },
+                "decoder": {
+                  "name": "syscheck_new_entry"
+                },
+                "location": "syscheck"
+              },
+              "webhookUrl": "http://192.168.161.10:5678/webhook/fichier-suspect",
+              "executionMode": "production"
+            }
+          ]
+        ]
+      }
+    ],
+    "Normaliser l’alerte": [
+      {
+        "duree_ms": 10,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "alerte": "1798486068.385098",
+              "regle": "554",
+              "date": "2026-12-28T19:27:48.113+0000",
+              "agent": "001",
+              "machine": "victime",
+              "fichier": "/etc/cron.d/mise-a-jour",
+              "sha256": "33dd79c252ba88b0749c51379901ecb736d60b824c4df1839cbfe0a627d2583c",
+              "recu": 1798486107234
+            }
+          ]
+        ]
+      }
+    ],
+    "Chercher un dossier ouvert": [
+      {
+        "duree_ms": 71,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "body": [
+                {
+                  "_id": "~40992928",
+                  "_type": "Case",
+                  "_createdBy": "workflows@soar.labo",
+                  "_updatedBy": "workflows@soar.labo",
+                  "_createdAt": 1798486104260,
+                  "_updatedAt": 1798486106248,
+                  "number": 12,
+                  "title": "Fichier malveillant sur victime",
+                  "description": "**Alerte Wazuh** 1798486068.384408, règle 554, 2026-12-28T19:27:48.103+0000\nMachine : victime (agent 001)\n\n| Fichier | Verdict | OTX | VirusTotal |\n| --- | --- | --- | --- |\n| /srv/depot/mise-a-jour.bin | malveillant | Pulses = 50 (suspicious) | GetReport = 66/74 (malicious), GetReport = 30 contacted domain(s) (malicious) |\n| /etc/cron.d/mise-a-jour | sans signalement | Pulses = Number of pulses: 0, Pulses that have a malicious tag: 0 (info) | aucun signalement |\n\nDossier ouvert par le workflow 2 (n8n), exécution 10",
+                  "severity": 3,
+                  "severityLabel": "HIGH",
+                  "startDate": 1798486104194,
+                  "tags": [
+                    "T1053.003",
+                    "T1059.004",
+                    "T1105",
+                    "agent:001",
+                    "fichier-malveillant",
+                    "sha256:275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+                    "sha256:33dd79c252ba88b0749c51379901ecb736d60b824c4df1839cbfe0a627d2583c"
+                  ],
+                  "flag": false,
+                  "tlp": 2,
+                  "tlpLabel": "AMBER",
+                  "pap": 2,
+                  "papLabel": "AMBER",
+                  "status": "New",
+                  "stage": "New",
+                  "assignee": "workflows@soar.labo",
+                  "access": {
+                    "_kind": "OrganisationAccessKind"
+                  },
+                  "customFields": [],
+                  "userPermissions": [
+                    "manageCase/create",
+                    "manageOrchestrator/readWorkflows",
+                    "manageAlert/update",
+                    "manageOrchestrator/deleteWorkflows",
+                    "manageOrchestrator/deleteVariables",
+                    "manageProcedure",
+                    "managePage",
+                    "manageObservable",
+                    "manageCase/delete",
+                    "manageCaseReport",
+                    "manageAlert/delete",
+                    "accessTheHiveFS",
+                    "manageDashboard",
+                    "manageKnowledgeBase",
+                    "manageAction",
+                    "manageOrchestrator/writeWorkflows",
+                    "manageShare",
+                    "manageAnalyse",
+                    "manageFunction/invoke",
+                    "manageTask",
+                    "manageCase/merge",
+                    "manageOrchestrator/readVariables",
+                    "manageCustomEvent",
+                    "manageAlert/import",
+                    "manageCase/changeOwnership",
+                    "manageComment",
+                    "manageAlert/reopen",
+                    "manageOrchestrator/writeVariables",
+                    "manageAlert/create",
+                    "manageCase/update",
+                    "manageCase/reopen"
+                  ],
+                  "extraData": {},
+                  "newDate": 1798486104194,
+                  "timeToDetect": 0
+                }
+              ],
+              "headers": {
+                "trace-id": "099b65355b3c3386",
+                "request-time": "9",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 19:28:27 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ]
+        ]
+      }
+    ],
+    "Fichier déjà suivi ?": [
+      {
+        "duree_ms": 1,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "body": [
+                {
+                  "_id": "~40992928",
+                  "_type": "Case",
+                  "_createdBy": "workflows@soar.labo",
+                  "_updatedBy": "workflows@soar.labo",
+                  "_createdAt": 1798486104260,
+                  "_updatedAt": 1798486106248,
+                  "number": 12,
+                  "title": "Fichier malveillant sur victime",
+                  "description": "**Alerte Wazuh** 1798486068.384408, règle 554, 2026-12-28T19:27:48.103+0000\nMachine : victime (agent 001)\n\n| Fichier | Verdict | OTX | VirusTotal |\n| --- | --- | --- | --- |\n| /srv/depot/mise-a-jour.bin | malveillant | Pulses = 50 (suspicious) | GetReport = 66/74 (malicious), GetReport = 30 contacted domain(s) (malicious) |\n| /etc/cron.d/mise-a-jour | sans signalement | Pulses = Number of pulses: 0, Pulses that have a malicious tag: 0 (info) | aucun signalement |\n\nDossier ouvert par le workflow 2 (n8n), exécution 10",
+                  "severity": 3,
+                  "severityLabel": "HIGH",
+                  "startDate": 1798486104194,
+                  "tags": [
+                    "T1053.003",
+                    "T1059.004",
+                    "T1105",
+                    "agent:001",
+                    "fichier-malveillant",
+                    "sha256:275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+                    "sha256:33dd79c252ba88b0749c51379901ecb736d60b824c4df1839cbfe0a627d2583c"
+                  ],
+                  "flag": false,
+                  "tlp": 2,
+                  "tlpLabel": "AMBER",
+                  "pap": 2,
+                  "papLabel": "AMBER",
+                  "status": "New",
+                  "stage": "New",
+                  "assignee": "workflows@soar.labo",
+                  "access": {
+                    "_kind": "OrganisationAccessKind"
+                  },
+                  "customFields": [],
+                  "userPermissions": [
+                    "manageCase/create",
+                    "manageOrchestrator/readWorkflows",
+                    "manageAlert/update",
+                    "manageOrchestrator/deleteWorkflows",
+                    "manageOrchestrator/deleteVariables",
+                    "manageProcedure",
+                    "managePage",
+                    "manageObservable",
+                    "manageCase/delete",
+                    "manageCaseReport",
+                    "manageAlert/delete",
+                    "accessTheHiveFS",
+                    "manageDashboard",
+                    "manageKnowledgeBase",
+                    "manageAction",
+                    "manageOrchestrator/writeWorkflows",
+                    "manageShare",
+                    "manageAnalyse",
+                    "manageFunction/invoke",
+                    "manageTask",
+                    "manageCase/merge",
+                    "manageOrchestrator/readVariables",
+                    "manageCustomEvent",
+                    "manageAlert/import",
+                    "manageCase/changeOwnership",
+                    "manageComment",
+                    "manageAlert/reopen",
+                    "manageOrchestrator/writeVariables",
+                    "manageAlert/create",
+                    "manageCase/update",
+                    "manageCase/reopen"
+                  ],
+                  "extraData": {},
+                  "newDate": 1798486104194,
+                  "timeToDetect": 0
+                }
+              ],
+              "headers": {
+                "trace-id": "099b65355b3c3386",
+                "request-time": "9",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 19:28:27 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ],
+          []
+        ]
+      }
+    ],
+    "Commenter le dossier": [
+      {
+        "duree_ms": 868,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "_id": "~41009312",
+              "_type": "Comment",
+              "createdBy": "workflows@soar.labo",
+              "createdAt": 1798486107348,
+              "message": "Nouvelle alerte 1798486068.385098 (règle 554) pour /etc/cron.d/mise-a-jour, déjà suivi dans ce dossier.",
+              "isEdited": false,
+              "extraData": {},
+              "external": false
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}

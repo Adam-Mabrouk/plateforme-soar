@@ -1,0 +1,3 @@
+# Sous Windows, Git ne doit jamais convertir les fins de ligne : bash et Linux exigent LF.
+* text=auto eol=lf
+*.png binary

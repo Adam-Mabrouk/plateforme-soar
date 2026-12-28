@@ -1,0 +1,4 @@
+# Secrets et fichiers générés sur chaque machine
+.env
+deploy/wazuh/genere/
+deploy/incidents/genere/

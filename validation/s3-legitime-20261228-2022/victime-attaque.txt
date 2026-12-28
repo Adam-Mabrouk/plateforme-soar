@@ -1,0 +1,2 @@
+2026-12-28 20:22:29 +0100  compte stagiaire2 créé, T1136.001 Local Account
+État du compte (P : utilisable, L : verrouillé) : stagiaire2 P

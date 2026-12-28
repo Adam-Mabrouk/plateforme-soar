@@ -1,0 +1,11 @@
+2026-12-28 17:05:57 +0100  début, T1110.001 Password Guessing
+
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 15 login tries (l:1/p:15), ~4 tries per task
+[DATA] attacking ssh://victime:22/
+[22][ssh] host: victime   login: stagiaire   password: azerty123
+1 of 1 target successfully completed, 1 valid password found
+2026-12-28 17:06:07 +0100  connexion avec le mot de passe trouvé, T1078.003 et T1021.004
+uid=1001(stagiaire) gid=1001(stagiaire) groups=1001(stagiaire)
+victime
+Attente du blocage
+2026-12-28 17:06:18 +0100  le port SSH de la victime ne répond plus : blocage constaté

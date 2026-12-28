@@ -1,0 +1,21 @@
+/etc/cron.d:
+total 20
+drwxr-xr-x   2 root root 4096 Dec 28 17:33 .
+drwxr-xr-x 107 root root 4096 Dec 28 17:05 ..
+-rw-r--r--   1 root root  102 Mar 31  2024 .placeholder
+-rw-r--r--   1 root root  201 Apr  8  2024 e2scrub_all
+-rw-r--r--   1 root root  396 Jan  9  2024 sysstat
+
+/srv/depot:
+total 8
+drwxr-xr-x 2 root root 4096 Dec 28 17:33 .
+drwxr-xr-x 3 root root 4096 Dec 28 15:08 ..
+
+/var/ossec/quarantaine:
+total 16
+drwx------  2 root wazuh 4096 Dec 28 17:33 .
+drwxr-x--- 16 root wazuh 4096 Dec 28 17:33 ..
+----------  1 root root    68 Dec 28 17:25 20261228-173313_275a021bbfb6
+----------  1 root root    43 Dec 28 17:25 20261228-173313_33dd79c252ba
+2026/12/28 17:33:13 active-response/bin/soar-quarantaine: {"resultat": "quarantaine", "fichier": "/srv/depot/mise-a-jour.bin", "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f", "detail": "/var/ossec/quarantaine/20261228-173313_275a021bbfb6"}
+2026/12/28 17:33:13 active-response/bin/soar-quarantaine: {"resultat": "quarantaine", "fichier": "/etc/cron.d/mise-a-jour", "sha256": "33dd79c252ba88b0749c51379901ecb736d60b824c4df1839cbfe0a627d2583c", "detail": "/var/ossec/quarantaine/20261228-173313_33dd79c252ba"}

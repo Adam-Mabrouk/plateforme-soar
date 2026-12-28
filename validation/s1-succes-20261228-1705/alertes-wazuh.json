@@ -1,0 +1,3019 @@
+[
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:05:56.195587+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.1",
+      "dstuser": "soar",
+      "srcport": "56086"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication success.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_success"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Valid Accounts",
+          "Remote Services"
+        ],
+        "id": [
+          "T1078",
+          "T1021"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Persistence",
+          "Privilege Escalation",
+          "Initial Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5715",
+      "gpg13": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:05:56.195587+01:00 victime sshd[4700]: Accepted publickey for soar from 192.168.42.1 port 56086 ssh2: ED25519 SHA256:ZaJajUhlRrhZSsD5HASDbaVyZdGgkEH7Nwrq9uHpc2c",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.910Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473956.104168",
+    "timestamp": "2026-12-28T16:05:56.910+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sudo",
+      "timestamp": "2026-12-28T17:05:56.342493+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcuser": "soar",
+      "uid": "1000",
+      "dstuser": "root"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session opened.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_success"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Valid Accounts"
+        ],
+        "id": [
+          "T1078"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Persistence",
+          "Privilege Escalation",
+          "Initial Access"
+        ]
+      },
+      "id": "5501",
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:56.342493+01:00 victime sudo: pam_unix(sudo:session): session opened for user root(uid=0) by soar(uid=1000)",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.925Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473956.104697",
+    "timestamp": "2026-12-28T16:05:56.925+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sudo",
+      "timestamp": "2026-12-28T17:05:56.465832+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "dstuser": "root"
+    },
+    "rule": {
+      "firedtimes": 2,
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session closed.",
+      "groups": [
+        "pam",
+        "syslog"
+      ],
+      "id": "5502",
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:56.465832+01:00 victime sudo: pam_unix(sudo:session): session closed for user root",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.925Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473956.106182",
+    "timestamp": "2026-12-28T16:05:56.925+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sudo",
+      "timestamp": "2026-12-28T17:05:56.340725+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcuser": "soar",
+      "dstuser": "root",
+      "pwd": "/home/soar",
+      "command": "/usr/bin/sed -i 's/^\\\\$RepeatedMsgReduction on/$RepeatedMsgReduction off/' /etc/rsyslog.conf"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5",
+        "10.2.2"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "Successful sudo to ROOT executed.",
+      "groups": [
+        "syslog",
+        "sudo"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7",
+        "AC.6"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Sudo and Sudo Caching"
+        ],
+        "id": [
+          "T1548.003"
+        ],
+        "tactic": [
+          "Privilege Escalation",
+          "Defense Evasion"
+        ]
+      },
+      "id": "5402",
+      "gpg13": [
+        "7.6",
+        "7.8",
+        "7.13"
+      ]
+    },
+    "decoder": {
+      "parent": "sudo",
+      "name": "sudo",
+      "ftscomment": "First time user executed the sudo command"
+    },
+    "full_log": "2026-12-28T17:05:56.340725+01:00 victime sudo:     soar : PWD=/home/soar ; USER=root ; COMMAND=/usr/bin/sed -i 's/^\\\\$RepeatedMsgReduction on/$RepeatedMsgReduction off/' /etc/rsyslog.conf",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.925Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473956.105535",
+    "timestamp": "2026-12-28T16:05:56.925+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sudo",
+      "timestamp": "2026-12-28T17:05:56.345541+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "dstuser": "root"
+    },
+    "rule": {
+      "firedtimes": 1,
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session closed.",
+      "groups": [
+        "pam",
+        "syslog"
+      ],
+      "id": "5502",
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:56.345541+01:00 victime sudo: pam_unix(sudo:session): session closed for user root",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.925Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473956.105145",
+    "timestamp": "2026-12-28T16:05:56.925+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sudo",
+      "timestamp": "2026-12-28T17:05:56.354041+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcuser": "soar",
+      "uid": "1000",
+      "dstuser": "root"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session opened.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_success"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 3,
+      "mitre": {
+        "technique": [
+          "Valid Accounts"
+        ],
+        "id": [
+          "T1078"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Persistence",
+          "Privilege Escalation",
+          "Initial Access"
+        ]
+      },
+      "id": "5501",
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:56.354041+01:00 victime sudo: pam_unix(sudo:session): session opened for user root(uid=0) by soar(uid=1000)",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.925Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473956.106572",
+    "timestamp": "2026-12-28T16:05:56.925+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:05:56.198263+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcuser": "soar",
+      "uid": "0",
+      "dstuser": "soar"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session opened.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_success"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 2,
+      "mitre": {
+        "technique": [
+          "Valid Accounts"
+        ],
+        "id": [
+          "T1078"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Persistence",
+          "Privilege Escalation",
+          "Initial Access"
+        ]
+      },
+      "id": "5501",
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:56.198263+01:00 victime sshd[4700]: pam_unix(sshd:session): session opened for user soar(uid=1000) by soar(uid=0)",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.925Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473956.107020",
+    "timestamp": "2026-12-28T16:05:56.925+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sudo",
+      "timestamp": "2026-12-28T17:05:56.352364+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcuser": "soar",
+      "dstuser": "root",
+      "pwd": "/home/soar",
+      "command": "/usr/bin/systemctl restart rsyslog"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5",
+        "10.2.2"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "Successful sudo to ROOT executed.",
+      "groups": [
+        "syslog",
+        "sudo"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7",
+        "AC.6"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 2,
+      "mitre": {
+        "technique": [
+          "Sudo and Sudo Caching"
+        ],
+        "id": [
+          "T1548.003"
+        ],
+        "tactic": [
+          "Privilege Escalation",
+          "Defense Evasion"
+        ]
+      },
+      "id": "5402",
+      "gpg13": [
+        "7.6",
+        "7.8",
+        "7.13"
+      ]
+    },
+    "decoder": {
+      "parent": "sudo",
+      "name": "sudo",
+      "ftscomment": "First time user executed the sudo command"
+    },
+    "full_log": "2026-12-28T17:05:56.352364+01:00 victime sudo:     soar : PWD=/home/soar ; USER=root ; COMMAND=/usr/bin/systemctl restart rsyslog",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.925Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473956.107471",
+    "timestamp": "2026-12-28T16:05:56.925+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:05:56.470745+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "dstuser": "soar"
+    },
+    "rule": {
+      "firedtimes": 3,
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session closed.",
+      "groups": [
+        "pam",
+        "syslog"
+      ],
+      "id": "5502",
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:56.470745+01:00 victime sshd[4700]: pam_unix(sshd:session): session closed for user soar",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.940Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473956.108002",
+    "timestamp": "2026-12-28T16:05:56.940+0000"
+  },
+  {
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "audit": {
+        "uid": "0",
+        "auid": "4294967295",
+        "gid": "0",
+        "exe": "\"/usr/sbin/apparmor_parser\"",
+        "euid": "0",
+        "session": "4294967295",
+        "pid": "4760",
+        "id": "823",
+        "type": "AVC",
+        "directory": {
+          "name": "\"rsyslogd\""
+        },
+        "command": "\"apparmor_parser\""
+      }
+    },
+    "rule": {
+      "firedtimes": 1,
+      "mail": false,
+      "level": 3,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.6.1"
+      ],
+      "tsc": [
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "Auditd: SELinux permission check.",
+      "groups": [
+        "audit",
+        "audit_selinux"
+      ],
+      "id": "80730",
+      "nist_800_53": [
+        "AU.6"
+      ],
+      "gdpr": [
+        "IV_30.1.g",
+        "IV_35.7.d"
+      ]
+    },
+    "decoder": {
+      "name": "auditd"
+    },
+    "full_log": "type=AVC msg=audit(1798473956.426:823): apparmor=\"STATUS\" operation=\"profile_replace\" info=\"same as current profile, skipping\" profile=\"unconfined\" name=\"rsyslogd\" pid=4760 comm=\"apparmor_parser\" type=SYSCALL msg=audit(1798473956.426:823): arch=c000003e syscall=1 success=yes exit=48617 a0=6 a1=58430dc94640 a2=bde9 a3=0 items=0 ppid=4759 pid=4760 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm=\"apparmor_parser\" exe=\"/usr/sbin/apparmor_parser\" subj=unconfined key=(null)\u001dARCH=x86_64 SYSCALL=write AUID=\"unset\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\" type=PROCTITLE msg=audit(1798473956.426:823): proctitle=61707061726D6F725F706172736572002D72002D57002D54002F6574632F61707061726D6F722E642F7573722E7362696E2E727379736C6F6764",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:56.974Z",
+    "location": "/var/log/audit/audit.log",
+    "id": "1798473956.108398",
+    "timestamp": "2026-12-28T16:05:56.974+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:05:58.181305+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "uid": "0",
+      "srcip": "192.168.42.30",
+      "euid": "0",
+      "dstuser": "stagiaire",
+      "tty": "ssh"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: User login failed.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 2,
+      "mitre": {
+        "technique": [
+          "Password Guessing"
+        ],
+        "id": [
+          "T1110.001"
+        ],
+        "tactic": [
+          "Credential Access"
+        ]
+      },
+      "id": "5503",
+      "gpg13": [
+        "7.8"
+      ]
+    },
+    "decoder": {
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:58.181305+01:00 victime sshd[4769]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.42.30  user=stagiaire",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:58.901Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473958.110307",
+    "timestamp": "2026-12-28T16:05:58.901+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:05:58.185986+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "uid": "0",
+      "srcip": "192.168.42.30",
+      "euid": "0",
+      "dstuser": "stagiaire",
+      "tty": "ssh"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: User login failed.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 4,
+      "mitre": {
+        "technique": [
+          "Password Guessing"
+        ],
+        "id": [
+          "T1110.001"
+        ],
+        "tactic": [
+          "Credential Access"
+        ]
+      },
+      "id": "5503",
+      "gpg13": [
+        "7.8"
+      ]
+    },
+    "decoder": {
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:58.185986+01:00 victime sshd[4770]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.42.30  user=stagiaire",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:58.901Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473958.111429",
+    "timestamp": "2026-12-28T16:05:58.901+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:05:58.176328+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "uid": "0",
+      "srcip": "192.168.42.30",
+      "euid": "0",
+      "dstuser": "stagiaire",
+      "tty": "ssh"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: User login failed.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Password Guessing"
+        ],
+        "id": [
+          "T1110.001"
+        ],
+        "tactic": [
+          "Credential Access"
+        ]
+      },
+      "id": "5503",
+      "gpg13": [
+        "7.8"
+      ]
+    },
+    "decoder": {
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:58.176328+01:00 victime sshd[4768]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.42.30  user=stagiaire",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:58.901Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473958.109746",
+    "timestamp": "2026-12-28T16:05:58.901+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:05:58.183401+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "uid": "0",
+      "srcip": "192.168.42.30",
+      "euid": "0",
+      "dstuser": "stagiaire",
+      "tty": "ssh"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: User login failed.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 3,
+      "mitre": {
+        "technique": [
+          "Password Guessing"
+        ],
+        "id": [
+          "T1110.001"
+        ],
+        "tactic": [
+          "Credential Access"
+        ]
+      },
+      "id": "5503",
+      "gpg13": [
+        "7.8"
+      ]
+    },
+    "decoder": {
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:05:58.183401+01:00 victime sshd[4771]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.42.30  user=stagiaire",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:05:58.901Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473958.110868",
+    "timestamp": "2026-12-28T16:05:58.901+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:00.712764+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32796"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:00.712764+01:00 victime sshd[4769]: Failed password for stagiaire from 192.168.42.30 port 32796 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:00.874Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473960.111990",
+    "timestamp": "2026-12-28T16:06:00.874+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:00.710879+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32780"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 2,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:00.710879+01:00 victime sshd[4768]: Failed password for stagiaire from 192.168.42.30 port 32780 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:00.874Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473960.112496",
+    "timestamp": "2026-12-28T16:06:00.874+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:00.715734+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32812"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 3,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:00.715734+01:00 victime sshd[4771]: Failed password for stagiaire from 192.168.42.30 port 32812 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:00.876Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473960.113002",
+    "timestamp": "2026-12-28T16:06:00.876+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:00.717802+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32798"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 4,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:00.717802+01:00 victime sshd[4770]: Failed password for stagiaire from 192.168.42.30 port 32798 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:00.878Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473960.113508",
+    "timestamp": "2026-12-28T16:06:00.878+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:03.702970+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32796"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 5,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:03.702970+01:00 victime sshd[4769]: Failed password for stagiaire from 192.168.42.30 port 32796 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:04.862Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473964.114014",
+    "timestamp": "2026-12-28T16:06:04.862+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:03.704885+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32780"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 6,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:03.704885+01:00 victime sshd[4768]: Failed password for stagiaire from 192.168.42.30 port 32780 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:04.862Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473964.114520",
+    "timestamp": "2026-12-28T16:06:04.862+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:03.712522+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32798"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 7,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:03.712522+01:00 victime sshd[4770]: Failed password for stagiaire from 192.168.42.30 port 32798 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:04.865Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473964.115026",
+    "timestamp": "2026-12-28T16:06:04.865+0000"
+  },
+  {
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32812"
+    },
+    "rule": {
+      "mail": false,
+      "level": 10,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "11.4",
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: brute force trying to get access to the system. Authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failures"
+      ],
+      "nist_800_53": [
+        "SI.4",
+        "AU.14",
+        "AC.7"
+      ],
+      "frequency": 8,
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Brute Force"
+        ],
+        "id": [
+          "T1110"
+        ],
+        "tactic": [
+          "Credential Access"
+        ]
+      },
+      "id": "5763"
+    },
+    "full_log": "2026-12-28T17:06:03.712958+01:00 victime sshd[4771]: Failed password for stagiaire from 192.168.42.30 port 32812 ssh2",
+    "id": "1798473964.115532",
+    "timestamp": "2026-12-28T16:06:04.867+0000",
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:03.712958+01:00"
+    },
+    "previous_output": "2026-12-28T17:06:03.712522+01:00 victime sshd[4770]: Failed password for stagiaire from 192.168.42.30 port 32798 ssh2\n2026-12-28T17:06:03.704885+01:00 victime sshd[4768]: Failed password for stagiaire from 192.168.42.30 port 32780 ssh2\n2026-12-28T17:06:03.702970+01:00 victime sshd[4769]: Failed password for stagiaire from 192.168.42.30 port 32796 ssh2\n2026-12-28T17:06:00.717802+01:00 victime sshd[4770]: Failed password for stagiaire from 192.168.42.30 port 32798 ssh2\n2026-12-28T17:06:00.715734+01:00 victime sshd[4771]: Failed password for stagiaire from 192.168.42.30 port 32812 ssh2\n2026-12-28T17:06:00.710879+01:00 victime sshd[4768]: Failed password for stagiaire from 192.168.42.30 port 32780 ssh2\n2026-12-28T17:06:00.712764+01:00 victime sshd[4769]: Failed password for stagiaire from 192.168.42.30 port 32796 ssh2",
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:04.867Z",
+    "location": "/var/log/auth.log"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:05.601415+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32796"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 8,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:05.601415+01:00 victime sshd[4769]: Failed password for stagiaire from 192.168.42.30 port 32796 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.862Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.116935",
+    "timestamp": "2026-12-28T16:06:06.862+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:05.629192+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32780"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 9,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:05.629192+01:00 victime sshd[4768]: Failed password for stagiaire from 192.168.42.30 port 32780 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.862Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.117441",
+    "timestamp": "2026-12-28T16:06:06.862+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:05.638494+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32812"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 10,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:05.638494+01:00 victime sshd[4771]: Failed password for stagiaire from 192.168.42.30 port 32812 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.864Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.117947",
+    "timestamp": "2026-12-28T16:06:06.864+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:05.638625+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32798"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 11,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:05.638625+01:00 victime sshd[4770]: Failed password for stagiaire from 192.168.42.30 port 32798 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.866Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.118453",
+    "timestamp": "2026-12-28T16:06:06.866+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:05.809576+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire"
+    },
+    "rule": {
+      "mail": false,
+      "level": 10,
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "syslog: User missed the password more than one time",
+      "groups": [
+        "syslog",
+        "access_control",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Brute Force"
+        ],
+        "id": [
+          "T1110"
+        ],
+        "tactic": [
+          "Credential Access"
+        ]
+      },
+      "id": "2502",
+      "gpg13": [
+        "7.8"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:05.809576+01:00 victime sshd[4771]: PAM 2 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.42.30  user=stagiaire",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.870Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.118959",
+    "timestamp": "2026-12-28T16:06:06.870+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:05.920301+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32798"
+    },
+    "rule": {
+      "mail": true,
+      "level": 12,
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5",
+        "11.4"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "Multiple authentication failures followed by a success.",
+      "groups": [
+        "syslog",
+        "attacks"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7",
+        "SI.4"
+      ],
+      "frequency": 2,
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 1,
+      "mitre": {
+        "technique": [
+          "Valid Accounts",
+          "Brute Force"
+        ],
+        "id": [
+          "T1078",
+          "T1110"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Persistence",
+          "Privilege Escalation",
+          "Initial Access",
+          "Credential Access"
+        ]
+      },
+      "id": "40112",
+      "gpg13": [
+        "7.1",
+        "7.8"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:05.920301+01:00 victime sshd[4770]: Accepted password for stagiaire from 192.168.42.30 port 32798 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.872Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.119527",
+    "timestamp": "2026-12-28T16:06:06.872+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:05.923325+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcuser": "stagiaire",
+      "uid": "0",
+      "dstuser": "stagiaire"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session opened.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_success"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 4,
+      "mitre": {
+        "technique": [
+          "Valid Accounts"
+        ],
+        "id": [
+          "T1078"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Persistence",
+          "Privilege Escalation",
+          "Initial Access"
+        ]
+      },
+      "id": "5501",
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:06:05.923325+01:00 victime sshd[4770]: pam_unix(sshd:session): session opened for user stagiaire(uid=1001) by stagiaire(uid=0)",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.874Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.120209",
+    "timestamp": "2026-12-28T16:06:06.874+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "(systemd)",
+      "timestamp": "2026-12-28T17:06:05.963521+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcuser": "stagiaire",
+      "uid": "0",
+      "dstuser": "stagiaire"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session opened.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_success"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 5,
+      "mitre": {
+        "technique": [
+          "Valid Accounts"
+        ],
+        "id": [
+          "T1078"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Persistence",
+          "Privilege Escalation",
+          "Initial Access"
+        ]
+      },
+      "id": "5501",
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:06:05.963521+01:00 victime (systemd): pam_unix(systemd-user:session): session opened for user stagiaire(uid=1001) by stagiaire(uid=0)",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.879Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.120675",
+    "timestamp": "2026-12-28T16:06:06.879+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:06.141652+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "dstuser": "stagiaire"
+    },
+    "rule": {
+      "firedtimes": 4,
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session closed.",
+      "groups": [
+        "pam",
+        "syslog"
+      ],
+      "id": "5502",
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:06:06.141652+01:00 victime sshd[4770]: pam_unix(sshd:session): session closed for user stagiaire",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.881Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.121148",
+    "timestamp": "2026-12-28T16:06:06.881+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:07.148400+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32796"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 12,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:07.148400+01:00 victime sshd[4769]: Failed password for stagiaire from 192.168.42.30 port 32796 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.887Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.121554",
+    "timestamp": "2026-12-28T16:06:06.887+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:07.169857+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "32780"
+    },
+    "rule": {
+      "mail": false,
+      "level": 5,
+      "hipaa": [
+        "164.312.b"
+      ],
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "sshd: authentication failed.",
+      "groups": [
+        "syslog",
+        "sshd",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 13,
+      "mitre": {
+        "technique": [
+          "Password Guessing",
+          "SSH"
+        ],
+        "id": [
+          "T1110.001",
+          "T1021.004"
+        ],
+        "tactic": [
+          "Credential Access",
+          "Lateral Movement"
+        ]
+      },
+      "id": "5760",
+      "gpg13": [
+        "7.1"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:07.169857+01:00 victime sshd[4768]: Failed password for stagiaire from 192.168.42.30 port 32780 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:06.889Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473966.122060",
+    "timestamp": "2026-12-28T16:06:06.889+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:07.745290+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire"
+    },
+    "rule": {
+      "mail": false,
+      "level": 10,
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "syslog: User missed the password more than one time",
+      "groups": [
+        "syslog",
+        "access_control",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 2,
+      "mitre": {
+        "technique": [
+          "Brute Force"
+        ],
+        "id": [
+          "T1110"
+        ],
+        "tactic": [
+          "Credential Access"
+        ]
+      },
+      "id": "2502",
+      "gpg13": [
+        "7.8"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:07.745290+01:00 victime sshd[4769]: PAM 3 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.42.30  user=stagiaire",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:08.864Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473968.122566",
+    "timestamp": "2026-12-28T16:06:08.864+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:07.970222+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcuser": "stagiaire",
+      "uid": "0",
+      "dstuser": "stagiaire"
+    },
+    "rule": {
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session opened.",
+      "groups": [
+        "pam",
+        "syslog",
+        "authentication_success"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ],
+      "firedtimes": 6,
+      "mitre": {
+        "technique": [
+          "Valid Accounts"
+        ],
+        "id": [
+          "T1078"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Persistence",
+          "Privilege Escalation",
+          "Initial Access"
+        ]
+      },
+      "id": "5501",
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:06:07.970222+01:00 victime sshd[4837]: pam_unix(sshd:session): session opened for user stagiaire(uid=1001) by stagiaire(uid=0)",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:08.884Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473968.123134",
+    "timestamp": "2026-12-28T16:06:08.884+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:07.968832+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire",
+      "srcport": "49254"
+    },
+    "rule": {
+      "mail": true,
+      "level": 12,
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5",
+        "11.4"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "Multiple authentication failures followed by a success.",
+      "groups": [
+        "syslog",
+        "attacks"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7",
+        "SI.4"
+      ],
+      "frequency": 2,
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 2,
+      "mitre": {
+        "technique": [
+          "Valid Accounts",
+          "Brute Force"
+        ],
+        "id": [
+          "T1078",
+          "T1110"
+        ],
+        "tactic": [
+          "Defense Evasion",
+          "Persistence",
+          "Privilege Escalation",
+          "Initial Access",
+          "Credential Access"
+        ]
+      },
+      "id": "40112",
+      "gpg13": [
+        "7.1",
+        "7.8"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:07.968832+01:00 victime sshd[4837]: Accepted password for stagiaire from 192.168.42.30 port 49254 ssh2",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:08.884Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473968.124168",
+    "timestamp": "2026-12-28T16:06:08.884+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:07.755220+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "dstuser": "stagiaire"
+    },
+    "rule": {
+      "mail": false,
+      "level": 10,
+      "pci_dss": [
+        "10.2.4",
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "syslog: User missed the password more than one time",
+      "groups": [
+        "syslog",
+        "access_control",
+        "authentication_failed"
+      ],
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gdpr": [
+        "IV_35.7.d",
+        "IV_32.2"
+      ],
+      "firedtimes": 3,
+      "mitre": {
+        "technique": [
+          "Brute Force"
+        ],
+        "id": [
+          "T1110"
+        ],
+        "tactic": [
+          "Credential Access"
+        ]
+      },
+      "id": "2502",
+      "gpg13": [
+        "7.8"
+      ]
+    },
+    "decoder": {
+      "parent": "sshd",
+      "name": "sshd"
+    },
+    "full_log": "2026-12-28T17:06:07.755220+01:00 victime sshd[4768]: PAM 3 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.42.30  user=stagiaire",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:08.884Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473968.123600",
+    "timestamp": "2026-12-28T16:06:08.884+0000"
+  },
+  {
+    "predecoder": {
+      "program_name": "sshd",
+      "timestamp": "2026-12-28T17:06:08.099979+01:00"
+    },
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "dstuser": "stagiaire"
+    },
+    "rule": {
+      "firedtimes": 5,
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "10.2.5"
+      ],
+      "hipaa": [
+        "164.312.b"
+      ],
+      "tsc": [
+        "CC6.8",
+        "CC7.2",
+        "CC7.3"
+      ],
+      "description": "PAM: Login session closed.",
+      "groups": [
+        "pam",
+        "syslog"
+      ],
+      "id": "5502",
+      "nist_800_53": [
+        "AU.14",
+        "AC.7"
+      ],
+      "gpg13": [
+        "7.8",
+        "7.9"
+      ],
+      "gdpr": [
+        "IV_32.2"
+      ]
+    },
+    "decoder": {
+      "parent": "pam",
+      "name": "pam"
+    },
+    "full_log": "2026-12-28T17:06:08.099979+01:00 victime sshd[4837]: pam_unix(sshd:session): session closed for user stagiaire",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:08.899Z",
+    "location": "/var/log/auth.log",
+    "id": "1798473968.124850",
+    "timestamp": "2026-12-28T16:06:08.899+0000"
+  },
+  {
+    "agent": {
+      "ip": "192.168.42.20",
+      "name": "victime",
+      "id": "001"
+    },
+    "manager": {
+      "name": "wazuh.manager"
+    },
+    "data": {
+      "srcip": "192.168.42.30",
+      "origin": {
+        "module": "wazuh-execd",
+        "name": "null"
+      },
+      "version": "1",
+      "parameters": {
+        "alert": {
+          "data": {
+            "srcip": "192.168.42.30"
+          }
+        },
+        "extra_args": [],
+        "program": "active-response/bin/firewall-drop"
+      },
+      "command": "add"
+    },
+    "rule": {
+      "firedtimes": 1,
+      "mail": false,
+      "level": 3,
+      "pci_dss": [
+        "11.4"
+      ],
+      "tsc": [
+        "CC6.1",
+        "CC6.8",
+        "CC7.2",
+        "CC7.3",
+        "CC7.4"
+      ],
+      "description": "Host Blocked by firewall-drop Active Response",
+      "groups": [
+        "ossec",
+        "active_response"
+      ],
+      "id": "651",
+      "nist_800_53": [
+        "SI.4"
+      ],
+      "gpg13": [
+        "4.13"
+      ],
+      "gdpr": [
+        "IV_35.7.d"
+      ]
+    },
+    "decoder": {
+      "parent": "ar_log_json",
+      "name": "ar_log_json"
+    },
+    "full_log": "2026/12/28 17:06:13 active-response/bin/firewall-drop: {\"version\":1,\"origin\":{\"name\":null,\"module\":\"wazuh-execd\"},\"command\":\"add\",\"parameters\":{\"extra_args\":[],\"alert\":{\"data\":{\"srcip\":\"192.168.42.30\"}},\"program\":\"active-response/bin/firewall-drop\"}}",
+    "input": {
+      "type": "log"
+    },
+    "@timestamp": "2026-12-28T16:06:14.891Z",
+    "location": "/var/ossec/logs/active-responses.log",
+    "id": "1798473974.125256",
+    "timestamp": "2026-12-28T16:06:14.891+0000"
+  }
+]

@@ -1,0 +1,5 @@
+2026-12-28 20:01:53 +0100  compte support2 créé, T1136.001 Local Account
+État du compte (P : utilisable, L : verrouillé) : support2 P
+2026-12-28 20:01:57 +0100  lecture de /etc/shadow, T1003.008 /etc/passwd and /etc/shadow
+31 octets recus
+2026-12-28 20:02:01 +0100  envoi vers l'attaquant, T1048.003 Exfiltration Over Unencrypted Non-C2 Protocol

@@ -1,0 +1,816 @@
+{
+  "id": "7",
+  "workflow": "Workflow 2 - Isoler un fichier malveillant",
+  "statut": "success",
+  "debut": "2026-12-28T16:40:19.125Z",
+  "fin": "2026-12-28T16:40:49.827Z",
+  "erreur": null,
+  "noeuds": {
+    "Alerte d’intégrité": [
+      {
+        "duree_ms": 1,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "headers": {
+                "accept-encoding": "identity",
+                "content-length": "1091",
+                "host": "n8n:5678",
+                "user-agent": "Python-urllib/3.10",
+                "content-type": "application/json",
+                "x-soar-token": "***",
+                "connection": "close"
+              },
+              "params": {},
+              "query": {},
+              "body": {
+                "timestamp": "2026-12-28T16:40:18.362+0000",
+                "rule": {
+                  "level": 5,
+                  "description": "File added to the system.",
+                  "id": "554",
+                  "firedtimes": 3,
+                  "mail": false,
+                  "groups": [
+                    "ossec",
+                    "syscheck",
+                    "syscheck_entry_added",
+                    "syscheck_file"
+                  ],
+                  "pci_dss": [
+                    "11.5"
+                  ],
+                  "gpg13": [
+                    "4.11"
+                  ],
+                  "gdpr": [
+                    "II_5.1.f"
+                  ],
+                  "hipaa": [
+                    "164.312.c.1",
+                    "164.312.c.2"
+                  ],
+                  "nist_800_53": [
+                    "SI.7"
+                  ],
+                  "tsc": [
+                    "PI1.4",
+                    "PI1.5",
+                    "CC6.1",
+                    "CC6.8",
+                    "CC7.2",
+                    "CC7.3"
+                  ]
+                },
+                "agent": {
+                  "id": "001",
+                  "name": "victime",
+                  "ip": "192.168.42.20"
+                },
+                "manager": {
+                  "name": "wazuh.manager"
+                },
+                "id": "1798476018.245411",
+                "full_log": "File '/srv/depot/notes-1798476019.txt' added\nMode: realtime\n",
+                "syscheck": {
+                  "path": "/srv/depot/notes-1798476019.txt",
+                  "mode": "realtime",
+                  "size_after": "58",
+                  "perm_after": "rw-r--r--",
+                  "uid_after": "0",
+                  "gid_after": "0",
+                  "md5_after": "49449123735515abd95b95acc50fd7ea",
+                  "sha1_after": "a6cbad9c0ddb366ef14009e8f77a72ad72505226",
+                  "sha256_after": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+                  "uname_after": "root",
+                  "gname_after": "root",
+                  "mtime_after": "2026-12-28T16:40:19",
+                  "inode_after": 262377,
+                  "event": "added"
+                },
+                "decoder": {
+                  "name": "syscheck_new_entry"
+                },
+                "location": "syscheck"
+              },
+              "webhookUrl": "http://192.168.161.10:5678/webhook/fichier-suspect",
+              "executionMode": "production"
+            }
+          ]
+        ]
+      }
+    ],
+    "Normaliser l’alerte": [
+      {
+        "duree_ms": 27,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "alerte": "1798476018.245411",
+              "regle": "554",
+              "date": "2026-12-28T16:40:18.362+0000",
+              "agent": "001",
+              "machine": "victime",
+              "fichier": "/srv/depot/notes-1798476019.txt",
+              "sha256": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+              "recu": 1798476019201
+            }
+          ]
+        ]
+      }
+    ],
+    "Chercher un dossier ouvert": [
+      {
+        "duree_ms": 108,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "body": [],
+              "headers": {
+                "trace-id": "11d6c2e11f9bad3e",
+                "request-time": "14",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 16:40:19 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ]
+        ]
+      }
+    ],
+    "Fichier déjà suivi ?": [
+      {
+        "duree_ms": 1,
+        "erreur": null,
+        "sorties": [
+          [],
+          [
+            {
+              "body": [],
+              "headers": {
+                "trace-id": "11d6c2e11f9bad3e",
+                "request-time": "14",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 16:40:19 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ]
+        ]
+      }
+    ],
+    "Laisser arriver les alertes liées": [
+      {
+        "duree_ms": 20002,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "body": [],
+              "headers": {
+                "trace-id": "11d6c2e11f9bad3e",
+                "request-time": "14",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 16:40:19 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ]
+        ]
+      }
+    ],
+    "Chercher les fichiers liés": [
+      {
+        "duree_ms": 441,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "took": 70,
+              "timed_out": false,
+              "_shards": {
+                "total": 3,
+                "successful": 3,
+                "skipped": 0,
+                "failed": 0
+              },
+              "hits": {
+                "total": {
+                  "value": 1,
+                  "relation": "eq"
+                },
+                "max_score": null,
+                "hits": [
+                  {
+                    "_index": "wazuh-alerts-4.x-2026.12.28",
+                    "_id": "HtWGvaIBS7ChnZkdUPsv",
+                    "_score": null,
+                    "_source": {
+                      "syscheck": {
+                        "path": "/srv/depot/notes-1798476019.txt",
+                        "sha256_after": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd"
+                      },
+                      "rule": {
+                        "id": "554"
+                      },
+                      "id": "1798476018.245411",
+                      "timestamp": "2026-12-28T16:40:18.362+0000"
+                    },
+                    "sort": [
+                      1798476018362
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        ]
+      }
+    ],
+    "Lister les analyseurs": [
+      {
+        "duree_ms": 600,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "body": [
+                {
+                  "author": "Fabien Bloume, StrangeBee",
+                  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+                  "description": "Just a simple test analyzer! No real-world use-case covered by this one, for testing, reference, dev and any other purpose only!",
+                  "baseConfig": "TestAnalyzer",
+                  "workerDefinitionId": "TestAnalyzer_1_0",
+                  "dataTypeList": [
+                    "ip",
+                    "domain",
+                    "url",
+                    "fqdn",
+                    "mail",
+                    "hash",
+                    "filename",
+                    "uri_path",
+                    "user-agent",
+                    "mail-subject"
+                  ],
+                  "license": "AGPL-V3",
+                  "version": "1.0",
+                  "jobTimeout": 5,
+                  "type": "analyzer",
+                  "updatedBy": "soar",
+                  "name": "TestAnalyzer_1_0",
+                  "updatedAt": 1798475961357,
+                  "jobCache": 10,
+                  "dockerImage": "cortexneurons/testanalyzer:1.0",
+                  "createdAt": 1798470139440,
+                  "createdBy": "soar",
+                  "_type": "worker",
+                  "_routing": "SOAR",
+                  "_parent": "SOAR",
+                  "_id": "b8e4de5f50858f420f9584fe48fc82d2",
+                  "_seqNo": 33,
+                  "_primaryTerm": 1,
+                  "id": "b8e4de5f50858f420f9584fe48fc82d2",
+                  "configuration": {
+                    "some_string": "laboratoire",
+                    "some_list": [
+                      "a",
+                      "b"
+                    ],
+                    "some_number": 1,
+                    "throw_error": false,
+                    "auto_extract_artifacts": false,
+                    "check_tlp": true,
+                    "max_tlp": 2,
+                    "check_pap": true,
+                    "max_pap": 2
+                  },
+                  "analyzerDefinitionId": "TestAnalyzer_1_0"
+                },
+                {
+                  "author": "Matteo Lodi",
+                  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+                  "description": "Determine whether an IP was reported or not as malicious by AbuseIPDB",
+                  "baseConfig": "AbuseIPDB",
+                  "workerDefinitionId": "AbuseIPDB_1_0",
+                  "dataTypeList": [
+                    "ip"
+                  ],
+                  "license": "AGPL-v3",
+                  "version": "1.0",
+                  "jobTimeout": 5,
+                  "type": "analyzer",
+                  "updatedBy": "soar",
+                  "name": "AbuseIPDB_1_0",
+                  "updatedAt": 1798475960348,
+                  "jobCache": 10,
+                  "dockerImage": "cortexneurons/abuseipdb:1.0",
+                  "createdAt": 1798470611282,
+                  "createdBy": "soar",
+                  "_type": "worker",
+                  "_routing": "SOAR",
+                  "_parent": "SOAR",
+                  "_id": "d3e82d99b61492681e65fef2ee59a1bf",
+                  "_seqNo": 32,
+                  "_primaryTerm": 1,
+                  "id": "d3e82d99b61492681e65fef2ee59a1bf",
+                  "configuration": {
+                    "days": 30,
+                    "key": "***",
+                    "auto_extract_artifacts": false,
+                    "check_tlp": true,
+                    "max_tlp": 2,
+                    "check_pap": true,
+                    "max_pap": 2
+                  },
+                  "analyzerDefinitionId": "AbuseIPDB_1_0"
+                },
+                {
+                  "author": "Eric Capuano",
+                  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+                  "description": "Query AlienVault OTX for IPs, domains, URLs, or file hashes.",
+                  "baseConfig": "OTXQuery",
+                  "workerDefinitionId": "OTXQuery_2_0",
+                  "dataTypeList": [
+                    "url",
+                    "domain",
+                    "file",
+                    "hash",
+                    "ip"
+                  ],
+                  "license": "AGPL-V3",
+                  "version": "2.0",
+                  "jobTimeout": 5,
+                  "type": "analyzer",
+                  "updatedBy": "soar",
+                  "name": "OTXQuery_2_0",
+                  "updatedAt": 1798475959058,
+                  "jobCache": 10,
+                  "dockerImage": "cortexneurons/otxquery:2.0",
+                  "createdAt": 1798470609361,
+                  "createdBy": "soar",
+                  "_type": "worker",
+                  "_routing": "SOAR",
+                  "_parent": "SOAR",
+                  "_id": "826dfe9aa5287e797f9a3c58b1088b2d",
+                  "_seqNo": 30,
+                  "_primaryTerm": 1,
+                  "id": "826dfe9aa5287e797f9a3c58b1088b2d",
+                  "configuration": {
+                    "key": "***",
+                    "auto_extract_artifacts": false,
+                    "check_tlp": true,
+                    "max_tlp": 2,
+                    "check_pap": true,
+                    "max_pap": 2
+                  },
+                  "analyzerDefinitionId": "OTXQuery_2_0"
+                },
+                {
+                  "author": "CERT-BDF, StrangeBee",
+                  "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+                  "description": "Get the latest VirusTotal report for a file, hash, domain or an IP address.",
+                  "baseConfig": "VirusTotal",
+                  "workerDefinitionId": "VirusTotal_GetReport_3_1",
+                  "dataTypeList": [
+                    "file",
+                    "hash",
+                    "domain",
+                    "fqdn",
+                    "ip",
+                    "url"
+                  ],
+                  "license": "AGPL-V3",
+                  "version": "3.1",
+                  "jobTimeout": 5,
+                  "type": "analyzer",
+                  "updatedBy": "soar",
+                  "name": "VirusTotal_GetReport_3_1",
+                  "updatedAt": 1798475959305,
+                  "jobCache": 10,
+                  "dockerImage": "cortexneurons/virustotal_getreport:3.1",
+                  "createdAt": 1798470610278,
+                  "createdBy": "soar",
+                  "_type": "worker",
+                  "_routing": "SOAR",
+                  "_parent": "SOAR",
+                  "_id": "247708dcac259368540991aa95dce503",
+                  "_seqNo": 31,
+                  "_primaryTerm": 1,
+                  "id": "247708dcac259368540991aa95dce503",
+                  "configuration": {
+                    "polling_interval": 20,
+                    "download_sample": false,
+                    "download_sample_if_highlighted": false,
+                    "key": "***",
+                    "auto_extract_artifacts": false,
+                    "check_tlp": true,
+                    "max_tlp": 2,
+                    "check_pap": true,
+                    "max_pap": 2
+                  },
+                  "analyzerDefinitionId": "VirusTotal_GetReport_3_1"
+                }
+              ],
+              "headers": {
+                "x-total": "4",
+                "set-cookie": [
+                  "CORTEX-XSRF-TOKEN=***; SameSite=Lax; Path=/cortex"
+                ],
+                "request-time": "67",
+                "date": "Mon, 28 Dec 2026 16:40:39 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ]
+        ]
+      }
+    ],
+    "Une analyse par fichier": [
+      {
+        "duree_ms": 55,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "fichier": "/srv/depot/notes-1798476019.txt",
+              "sha256": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+              "planifie": false,
+              "otx": "826dfe9aa5287e797f9a3c58b1088b2d",
+              "virustotal": "247708dcac259368540991aa95dce503"
+            }
+          ]
+        ]
+      }
+    ],
+    "Cortex : OTX": [
+      {
+        "duree_ms": 1110,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "workerName": "OTXQuery_2_0",
+              "tlp": 1,
+              "cacheTag": "1a8d9155d37beb5fa1ebb6974c4ad984",
+              "dataType": "hash",
+              "pap": 1,
+              "type": "analyzer",
+              "organization": "SOAR",
+              "status": "Waiting",
+              "createdAt": 1798476040490,
+              "createdBy": "soar",
+              "parameters": {},
+              "workerDefinitionId": "OTXQuery_2_0",
+              "data": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+              "workerId": "826dfe9aa5287e797f9a3c58b1088b2d",
+              "message": "Alerte 1798476018.245411",
+              "_type": "job",
+              "_id": "FEOGvaIBZKGavyHFidAw",
+              "_parent": null,
+              "_routing": "FEOGvaIBZKGavyHFidAw",
+              "_seqNo": 29,
+              "_primaryTerm": 1,
+              "id": "FEOGvaIBZKGavyHFidAw",
+              "analyzerId": "826dfe9aa5287e797f9a3c58b1088b2d",
+              "analyzerName": "OTXQuery_2_0",
+              "analyzerDefinitionId": "OTXQuery_2_0",
+              "date": 1798476040490
+            }
+          ]
+        ]
+      }
+    ],
+    "Cortex : VirusTotal": [
+      {
+        "duree_ms": 1074,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "tlp": 1,
+              "workerDefinitionId": "VirusTotal_GetReport_3_1",
+              "dataType": "hash",
+              "pap": 1,
+              "organization": "SOAR",
+              "message": "Alerte 1798476018.245411",
+              "status": "Waiting",
+              "workerId": "247708dcac259368540991aa95dce503",
+              "cacheTag": "cff24c91e326e810f666374a24c752db",
+              "createdBy": "soar",
+              "parameters": {},
+              "data": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+              "workerName": "VirusTotal_GetReport_3_1",
+              "createdAt": 1798476041577,
+              "type": "analyzer",
+              "_type": "job",
+              "_id": "FUOGvaIBZKGavyHFjdBu",
+              "_parent": null,
+              "_routing": "FUOGvaIBZKGavyHFjdBu",
+              "_seqNo": 4,
+              "_primaryTerm": 1,
+              "id": "FUOGvaIBZKGavyHFjdBu",
+              "analyzerId": "247708dcac259368540991aa95dce503",
+              "analyzerName": "VirusTotal_GetReport_3_1",
+              "analyzerDefinitionId": "VirusTotal_GetReport_3_1",
+              "date": 1798476041577
+            }
+          ]
+        ]
+      }
+    ],
+    "Réunir les analyses": [
+      {
+        "duree_ms": 11,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "workerName": "OTXQuery_2_0",
+              "tlp": 1,
+              "cacheTag": "1a8d9155d37beb5fa1ebb6974c4ad984",
+              "dataType": "hash",
+              "pap": 1,
+              "type": "analyzer",
+              "organization": "SOAR",
+              "status": "Waiting",
+              "createdAt": 1798476040490,
+              "createdBy": "soar",
+              "parameters": {},
+              "workerDefinitionId": "OTXQuery_2_0",
+              "data": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+              "workerId": "826dfe9aa5287e797f9a3c58b1088b2d",
+              "message": "Alerte 1798476018.245411",
+              "_type": "job",
+              "_id": "FEOGvaIBZKGavyHFidAw",
+              "_parent": null,
+              "_routing": "FEOGvaIBZKGavyHFidAw",
+              "_seqNo": 29,
+              "_primaryTerm": 1,
+              "id": "FEOGvaIBZKGavyHFidAw",
+              "analyzerId": "826dfe9aa5287e797f9a3c58b1088b2d",
+              "analyzerName": "OTXQuery_2_0",
+              "analyzerDefinitionId": "OTXQuery_2_0",
+              "date": 1798476040490
+            },
+            {
+              "tlp": 1,
+              "workerDefinitionId": "VirusTotal_GetReport_3_1",
+              "dataType": "hash",
+              "pap": 1,
+              "organization": "SOAR",
+              "message": "Alerte 1798476018.245411",
+              "status": "Waiting",
+              "workerId": "247708dcac259368540991aa95dce503",
+              "cacheTag": "cff24c91e326e810f666374a24c752db",
+              "createdBy": "soar",
+              "parameters": {},
+              "data": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+              "workerName": "VirusTotal_GetReport_3_1",
+              "createdAt": 1798476041577,
+              "type": "analyzer",
+              "_type": "job",
+              "_id": "FUOGvaIBZKGavyHFjdBu",
+              "_parent": null,
+              "_routing": "FUOGvaIBZKGavyHFjdBu",
+              "_seqNo": 4,
+              "_primaryTerm": 1,
+              "id": "FUOGvaIBZKGavyHFjdBu",
+              "analyzerId": "247708dcac259368540991aa95dce503",
+              "analyzerName": "VirusTotal_GetReport_3_1",
+              "analyzerDefinitionId": "VirusTotal_GetReport_3_1",
+              "date": 1798476041577
+            }
+          ]
+        ]
+      }
+    ],
+    "Attendre les rapports": [
+      {
+        "duree_ms": 6160,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "organization": "SOAR",
+              "updatedAt": 1798476046629,
+              "data": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+              "workerDefinitionId": "OTXQuery_2_0",
+              "cacheTag": "1a8d9155d37beb5fa1ebb6974c4ad984",
+              "pap": 1,
+              "workerId": "826dfe9aa5287e797f9a3c58b1088b2d",
+              "message": "Alerte 1798476018.245411",
+              "updatedBy": "soar",
+              "startDate": 1798476041518,
+              "parameters": {},
+              "tlp": 1,
+              "endDate": 1798476046629,
+              "workerName": "OTXQuery_2_0",
+              "status": "Success",
+              "createdAt": 1798476040490,
+              "createdBy": "soar",
+              "dataType": "hash",
+              "type": "analyzer",
+              "_type": "job",
+              "_routing": "FEOGvaIBZKGavyHFidAw",
+              "_parent": null,
+              "_id": "FEOGvaIBZKGavyHFidAw",
+              "_seqNo": 32,
+              "_primaryTerm": 1,
+              "id": "FEOGvaIBZKGavyHFidAw",
+              "analyzerId": "826dfe9aa5287e797f9a3c58b1088b2d",
+              "analyzerName": "OTXQuery_2_0",
+              "analyzerDefinitionId": "OTXQuery_2_0",
+              "date": 1798476040490,
+              "report": {
+                "summary": {
+                  "taxonomies": [
+                    {
+                      "level": "info",
+                      "namespace": "OTX",
+                      "predicate": "Pulses",
+                      "value": "Number of pulses: 0, Pulses that have a malicious tag: 0"
+                    }
+                  ]
+                },
+                "full": {
+                  "errortext": "File has not previously been analyzed by OTX!",
+                  "pulse_count": 0,
+                  "pulses": []
+                },
+                "success": true,
+                "artifacts": [],
+                "operations": []
+              }
+            },
+            {
+              "organization": "SOAR",
+              "updatedAt": 1798476047709,
+              "data": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+              "workerDefinitionId": "VirusTotal_GetReport_3_1",
+              "cacheTag": "cff24c91e326e810f666374a24c752db",
+              "pap": 1,
+              "workerId": "247708dcac259368540991aa95dce503",
+              "message": "Alerte 1798476018.245411",
+              "updatedBy": "soar",
+              "startDate": 1798476042583,
+              "parameters": {},
+              "tlp": 1,
+              "endDate": 1798476047708,
+              "workerName": "VirusTotal_GetReport_3_1",
+              "status": "Success",
+              "createdAt": 1798476041577,
+              "createdBy": "soar",
+              "dataType": "hash",
+              "type": "analyzer",
+              "_type": "job",
+              "_routing": "FUOGvaIBZKGavyHFjdBu",
+              "_parent": null,
+              "_id": "FUOGvaIBZKGavyHFjdBu",
+              "_seqNo": 7,
+              "_primaryTerm": 1,
+              "id": "FUOGvaIBZKGavyHFjdBu",
+              "analyzerId": "247708dcac259368540991aa95dce503",
+              "analyzerName": "VirusTotal_GetReport_3_1",
+              "analyzerDefinitionId": "VirusTotal_GetReport_3_1",
+              "date": 1798476041577,
+              "report": {
+                "summary": {},
+                "full": {
+                  "message": "('NotFoundError', 'File \"21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd\" not found')"
+                },
+                "success": true,
+                "artifacts": [],
+                "operations": []
+              }
+            }
+          ]
+        ]
+      }
+    ],
+    "Retenir le pire verdict": [
+      {
+        "duree_ms": 19,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "malveillant": false,
+              "liste": [
+                {
+                  "fichier": "/srv/depot/notes-1798476019.txt",
+                  "sha256": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+                  "planifie": false,
+                  "rang": 0,
+                  "verdict": "sans signalement",
+                  "otx": "Pulses = Number of pulses: 0, Pulses that have a malicious tag: 0 (info)",
+                  "virustotal": "aucun signalement"
+                }
+              ],
+              "cibles": [],
+              "tableau": "| Fichier | Verdict | OTX | VirusTotal |\n| --- | --- | --- | --- |\n| /srv/depot/notes-1798476019.txt | sans signalement | Pulses = Number of pulses: 0, Pulses that have a malicious tag: 0 (info) | aucun signalement |"
+            }
+          ]
+        ]
+      }
+    ],
+    "Au moins un fichier malveillant ?": [
+      {
+        "duree_ms": 2,
+        "erreur": null,
+        "sorties": [
+          [],
+          [
+            {
+              "malveillant": false,
+              "liste": [
+                {
+                  "fichier": "/srv/depot/notes-1798476019.txt",
+                  "sha256": "21b685271d48ccf767aab652f02fc1fdbdf7be70fc225857e160e61ae36502dd",
+                  "planifie": false,
+                  "rang": 0,
+                  "verdict": "sans signalement",
+                  "otx": "Pulses = Number of pulses: 0, Pulses that have a malicious tag: 0 (info)",
+                  "virustotal": "aucun signalement"
+                }
+              ],
+              "cibles": [],
+              "tableau": "| Fichier | Verdict | OTX | VirusTotal |\n| --- | --- | --- | --- |\n| /srv/depot/notes-1798476019.txt | sans signalement | Pulses = Number of pulses: 0, Pulses that have a malicious tag: 0 (info) | aucun signalement |"
+            }
+          ]
+        ]
+      }
+    ],
+    "Créer une alerte à revoir": [
+      {
+        "duree_ms": 1025,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "_id": "~4468784",
+              "_type": "Alert",
+              "_createdBy": "workflows@soar.labo",
+              "_createdAt": 1798476049122,
+              "type": "integrite",
+              "source": "wazuh",
+              "sourceRef": "1798476018.245411",
+              "title": "Fichier à revoir sur victime",
+              "description": "Aucun fichier signalé comme malveillant. Aucune action sur la machine.\n\n| Fichier | Verdict | OTX | VirusTotal |\n| --- | --- | --- | --- |\n| /srv/depot/notes-1798476019.txt | sans signalement | Pulses = Number of pulses: 0, Pulses that have a malicious tag: 0 (info) | aucun signalement |",
+              "severity": 1,
+              "severityLabel": "LOW",
+              "date": 1798476048920,
+              "tags": [
+                "agent:001",
+                "fichier-a-revoir"
+              ],
+              "tlp": 2,
+              "tlpLabel": "AMBER",
+              "pap": 2,
+              "papLabel": "AMBER",
+              "follow": true,
+              "customFields": [],
+              "observableCount": 0,
+              "status": "New",
+              "stage": "New",
+              "extraData": {},
+              "newDate": 1798476048972,
+              "timeToDetect": 52
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}

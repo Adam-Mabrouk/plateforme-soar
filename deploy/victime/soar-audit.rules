@@ -1,0 +1,6 @@
+# Scénario 3. Installées dans /etc/audit/rules.d/ par « creer-vm.ps1 -Action Tracecat ».
+# Lectures de /etc/shadow depuis une session. La règle Wazuh 100300 ne garde que cat et cp.
+# Pas de filtre « exe= » ici : combiné à « path= », il ne voit plus rien dès que useradd remplace le fichier.
+-a always,exit -F arch=b64 -S openat,open -F path=/etc/shadow -F success=1 -F auid>=1000 -F auid!=unset -k soar-shadow
+# Chaque lancement de curl. Les règles Wazuh gardent les envois.
+-a always,exit -F arch=b64 -S execve -F path=/usr/bin/curl -k soar-transfert

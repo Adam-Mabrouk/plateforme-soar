@@ -1,0 +1,7 @@
+2026-12-28 17:32:36 +0100  début, T1110.001 Password Guessing
+
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 14 login tries (l:1/p:14), ~4 tries per task
+[DATA] attacking ssh://victime:22/
+1 of 1 target completed, 0 valid password found
+Attente du blocage
+2026-12-28 17:32:56 +0100  le port SSH de la victime ne répond plus : blocage constaté

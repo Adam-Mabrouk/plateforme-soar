@@ -1,0 +1,207 @@
+[
+  {
+    "name": "OTXQuery",
+    "version": "2.0",
+    "author": "Eric Capuano",
+    "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+    "license": "AGPL-V3",
+    "description": "Query AlienVault OTX for IPs, domains, URLs, or file hashes.",
+    "dataTypeList": [
+      "url",
+      "domain",
+      "file",
+      "hash",
+      "ip"
+    ],
+    "baseConfig": "OTXQuery",
+    "configurationItems": [
+      {
+        "name": "key",
+        "description": "Define the API key to use to connect the service",
+        "type": "string",
+        "multi": false,
+        "required": true
+      }
+    ],
+    "registration_required": true,
+    "subscription_required": true,
+    "free_subscription": true,
+    "service_homepage": "https://otx.alienvault.com/",
+    "dockerImage": "cortexneurons/otxquery:2.0"
+  },
+  {
+    "name": "VirusTotal_GetReport",
+    "version": "3.1",
+    "author": "CERT-BDF, StrangeBee",
+    "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+    "license": "AGPL-V3",
+    "description": "Get the latest VirusTotal report for a file, hash, domain or an IP address.",
+    "dataTypeList": [
+      "file",
+      "hash",
+      "domain",
+      "fqdn",
+      "ip",
+      "url"
+    ],
+    "baseConfig": "VirusTotal",
+    "config": {
+      "service": "get"
+    },
+    "configurationItems": [
+      {
+        "name": "key",
+        "description": "API key for Virustotal",
+        "type": "string",
+        "multi": false,
+        "required": true
+      },
+      {
+        "name": "polling_interval",
+        "description": "Define time interval between two requests attempts for the report",
+        "type": "number",
+        "multi": false,
+        "required": false,
+        "defaultValue": 60
+      },
+      {
+        "name": "rescan_hash_older_than_days",
+        "description": "Rescan hash observable if report is older than selected days",
+        "type": "number",
+        "multi": false,
+        "required": false,
+        "defaultValue": 30
+      },
+      {
+        "name": "highlighted_antivirus",
+        "description": "Add taxonomy if selected AV don't recognize observable",
+        "type": "string",
+        "multi": true,
+        "required": false
+      },
+      {
+        "name": "download_sample",
+        "description": "Download automatically sample as observable when looking for hash",
+        "type": "boolean",
+        "multi": false,
+        "required": false
+      },
+      {
+        "name": "download_sample_if_highlighted",
+        "description": "Download automatically sample as observable if highlighted antivirus didn't recognize",
+        "type": "boolean",
+        "multi": false,
+        "required": false
+      }
+    ],
+    "registration_required": true,
+    "subscription_required": false,
+    "service_homepage": "https://www.virustotal.com/",
+    "dockerImage": "cortexneurons/virustotal_getreport:3.1"
+  },
+  {
+    "name": "AbuseIPDB",
+    "version": "1.0",
+    "author": "Matteo Lodi",
+    "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+    "license": "AGPL-v3",
+    "description": "Determine whether an IP was reported or not as malicious by AbuseIPDB",
+    "dataTypeList": [
+      "ip"
+    ],
+    "baseConfig": "AbuseIPDB",
+    "configurationItems": [
+      {
+        "name": "key",
+        "description": "API key for AbuseIPDB",
+        "type": "string",
+        "multi": false,
+        "required": true
+      },
+      {
+        "name": "days",
+        "description": "Check for IP Reports in the last X days",
+        "type": "number",
+        "multi": false,
+        "required": false,
+        "defaultValue": 30
+      }
+    ],
+    "config": {
+      "check_tlp": true,
+      "max_tlp": 2,
+      "auto_extract": false
+    },
+    "registration_required": true,
+    "subscription_required": true,
+    "free_subscription": true,
+    "service_homepage": "https://www.abuseipdb.com/",
+    "dockerImage": "cortexneurons/abuseipdb:1.0"
+  },
+  {
+    "name": "TestAnalyzer",
+    "version": "1.0",
+    "author": "Fabien Bloume, StrangeBee",
+    "url": "https://github.com/TheHive-Project/Cortex-Analyzers",
+    "license": "AGPL-V3",
+    "description": "Just a simple test analyzer! No real-world use-case covered by this one, for testing, reference, dev and any other purpose only!",
+    "dataTypeList": [
+      "ip",
+      "domain",
+      "url",
+      "fqdn",
+      "mail",
+      "hash",
+      "filename",
+      "uri_path",
+      "user-agent",
+      "mail-subject"
+    ],
+    "baseConfig": "TestAnalyzer",
+    "config": {
+      "service": "testing"
+    },
+    "configurationItems": [
+      {
+        "name": "some_string",
+        "description": "placeholder string",
+        "type": "string",
+        "multi": false,
+        "required": false,
+        "defaultValue": "some string.."
+      },
+      {
+        "name": "some_list",
+        "description": "placeholder list",
+        "type": "string",
+        "multi": true,
+        "required": false,
+        "defaultValue": [
+          "item1",
+          "item2",
+          "item3"
+        ]
+      },
+      {
+        "name": "some_number",
+        "description": "placeholder number",
+        "type": "number",
+        "multi": false,
+        "required": false,
+        "defaultValue": 1
+      },
+      {
+        "name": "throw_error",
+        "description": "throw an error!",
+        "type": "boolean",
+        "multi": false,
+        "required": true,
+        "defaultValue": false
+      }
+    ],
+    "registration_required": false,
+    "subscription_required": false,
+    "free_subscription": false,
+    "dockerImage": "cortexneurons/testanalyzer:1.0"
+  }
+]

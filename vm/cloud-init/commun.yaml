@@ -1,0 +1,28 @@
+#cloud-config
+# Partie commune aux trois VM. creer-vm.ps1 remplace les marqueurs __NOM__.
+users:
+  - name: soar
+    gecos: Administration du laboratoire
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - __CLE_PUBLIQUE__
+ssh_pwauth: false
+timezone: Africa/Tunis
+package_update: true
+packages: [__PAQUETS__]
+write_files:
+  - path: /etc/cloud/templates/hosts.debian.tmpl
+    append: true
+    content: |
+      __IP_SERVEUR__ serveur
+      __IP_VICTIME__ victime
+      __IP_ATTAQUANT__ attaquant
+  - path: /opt/soar/preparer.sh
+    permissions: "0755"
+    encoding: b64
+    content: __PREPARER_B64__
+manage_etc_hosts: true
+runcmd:
+  - [bash, -c, "/opt/soar/preparer.sh > /var/log/soar-preparer.log 2>&1 && touch /opt/soar/pret || touch /opt/soar/echec"]

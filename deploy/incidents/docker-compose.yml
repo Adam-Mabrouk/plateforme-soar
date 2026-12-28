@@ -1,0 +1,118 @@
+# Tâche 2 : incidents (TheHive) et enrichissement (Cortex), dans la VM serveur.
+# Dérivé du profil « testing » de StrangeBee/docker, sans TheHive Flow ni nginx.
+name: soar-incidents
+
+services:
+  cassandra:
+    image: cassandra:4.1.12
+    restart: unless-stopped
+    # Sans mot de passe, donc joignable par TheHive et Cortex seulement.
+    networks: [donnees]
+    environment:
+      CASSANDRA_CLUSTER_NAME: thp
+      CASSANDRA_NUM_TOKENS: 4
+      MAX_HEAP_SIZE: ${CASSANDRA_HEAP:-512M}
+      HEAP_NEWSIZE: 128M
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    mem_limit: 1300m
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces'"]
+      start_period: 120s
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  elasticsearch:
+    image: elasticsearch:8.19.27
+    restart: unless-stopped
+    networks: [donnees]
+    environment:
+      discovery.type: single-node
+      cluster.name: soar
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.ml.enabled: "false"
+      ingest.geoip.downloader.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?lancer scripts/init-incidents.sh}
+      ES_JAVA_OPTS: "-Xms${ELASTIC_HEAP:-512m} -Xmx${ELASTIC_HEAP:-512m}"
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    volumes:
+      - elastic-data:/usr/share/elasticsearch/data
+    mem_limit: 1300m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -u elastic:$$ELASTIC_PASSWORD http://localhost:9200/_cat/health"]
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  cortex:
+    image: thehiveproject/cortex:4.2.0
+    restart: unless-stopped
+    command: ["--no-config"]
+    user: "1001:1001"
+    # Cortex lance chaque analyseur dans un conteneur : il a besoin du démon Docker.
+    group_add: ["${DOCKER_GID:?lancer scripts/init-incidents.sh}"]
+    networks: [donnees, gestion]
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    ports:
+      - "${GESTION_IP:?à renseigner dans .env}:9001:9001"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx${CORTEX_HEAP:-512m} -XX:MaxMetaspaceSize=300m -XX:ReservedCodeCacheSize=128m"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
+      CORTEX_SECRET: ${CORTEX_SECRET:?lancer scripts/init-incidents.sh}
+      # Même dossier vu de l'hôte et du conteneur : les analyseurs le montent depuis l'hôte.
+      JOBS_HOTE: ${PROJET:?lancer scripts/init-incidents.sh}/deploy/incidents/genere/cortex-jobs
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./genere/cortex-jobs:/tmp/cortex-jobs
+      - ./config/cortex/application.conf:/etc/cortex/application.conf:ro
+      - ./config/cortex/analyzers.json:/etc/cortex/analyzers.json:ro
+      - ./config/cortex/responders.json:/etc/cortex/responders.json:ro
+    mem_limit: 1200m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9001/cortex/api/status"]
+      start_period: 90s
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  thehive:
+    image: strangebee/thehive:5.8.4
+    restart: unless-stopped
+    command: ["--no-config"]
+    networks: [donnees, gestion]
+    depends_on:
+      cassandra: { condition: service_healthy }
+      elasticsearch: { condition: service_healthy }
+    ports:
+      - "${GESTION_IP}:9000:9000"
+    environment:
+      JAVA_OPTS: "-Xms512m -Xmx${THEHIVE_HEAP:-1024m} -XX:MaxMetaspaceSize=400m -XX:ReservedCodeCacheSize=160m"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
+      THEHIVE_SECRET: ${THEHIVE_SECRET:?lancer scripts/init-incidents.sh}
+    volumes:
+      - thehive-data:/data
+      - ./config/thehive/application.conf:/etc/thehive/application.conf:ro
+    mem_limit: 1800m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/thehive/api/status"]
+      start_period: 150s
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+networks:
+  donnees:
+    internal: true
+  gestion:
+    name: soar-gestion
+    external: true
+
+volumes:
+  cassandra-data:
+  elastic-data:
+  thehive-data:

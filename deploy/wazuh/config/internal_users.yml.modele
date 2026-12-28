@@ -1,0 +1,18 @@
+---
+# Modèle : scripts/init-wazuh.sh remplace les deux marqueurs par des empreintes bcrypt.
+# Les comptes de démonstration de l'image officielle ont été retirés.
+_meta:
+  type: "internalusers"
+  config_version: 2
+
+admin:
+  hash: "__HASH_INDEXER__"
+  reserved: true
+  backend_roles:
+  - "admin"
+  description: "Administrateur de l'indexeur"
+
+kibanaserver:
+  hash: "__HASH_DASHBOARD__"
+  reserved: true
+  description: "Compte technique du tableau de bord"

@@ -1,0 +1,1295 @@
+{
+  "id": "soarWf2Fichier01",
+  "name": "Workflow 2 - Isoler un fichier malveillant",
+  "nodes": [
+    {
+      "id": "e1097788-7d20-54e0-af6a-df93b8b31c59",
+      "name": "Alerte d’intégrité",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fichier-suspect",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "5f0a3c1e-0002-4a55-9c1e-50a200000001",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarWebhook00001",
+          "name": "SOAR - jeton des webhooks"
+        }
+      }
+    },
+    {
+      "id": "d87e2280-4cad-589a-a9f2-a67fd43b444f",
+      "name": "Normaliser l’alerte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Séquence, WCP-1 : contrôler les champs avant tout usage. L'attaquant choisit le nom du fichier.\nconst a = $input.first().json.body;\nconst agent = String(a.agent?.id ?? '');\nif (!/^\\d{3,}$/.test(agent) || agent === '000') throw new Error('Agent absent ou invalide');\nconst fichier = String(a.syscheck?.path ?? '');\nconst sha256 = String(a.syscheck?.sha256_after ?? '');\nif (!/^\\/(srv\\/depot|etc\\/cron\\.d)\\/[\\w.@+-]{1,120}$/.test(fichier)) throw new Error('Chemin hors des dossiers surveillés ou nom inattendu');\nif (!/^[0-9a-f]{64}$/.test(sha256)) throw new Error('Empreinte absente ou invalide');\nconst phrase = v => String(v ?? '').replace(/[^\\w .,:+()-]/g, ' ').slice(0, 160);\nreturn [{ json: {\n  alerte: phrase(a.id), regle: phrase(a.rule?.id), date: phrase(a.timestamp),\n  agent, machine: phrase(a.agent?.name), fichier, sha256, recu: Date.now(),\n} }];"
+      }
+    },
+    {
+      "id": "5b902fc2-125e-5ff5-9ddb-7f7ed10fc522",
+      "name": "Chercher un dossier ouvert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://thehive:9000/thehive/api/v1/query",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: [ { _name: 'listCase' }, { _name: 'filter', _and: [ { _field: 'tags', _value: 'sha256:' + $json.sha256 }, { _field: 'tags', _value: 'agent:' + $json.agent }, { _not: { _field: 'stage', _value: 'Closed' } }, { _gt: { _field: '_createdAt', _value: Date.now() - 3600000 } } ] }, { _name: 'sort', _fields: [ { _createdAt: 'desc' } ] }, { _name: 'page', from: 0, to: 1 } ] }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "9b0397ff-7443-54d6-8a9b-e902fb328720",
+      "name": "Fichier déjà suivi ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.body.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b268afa9-cf88-5d06-8a83-212a66e6edbb",
+      "name": "Commenter le dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $json.body[0]._id }}/comment",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: 'Nouvelle alerte ' + $('Normaliser l’alerte').first().json.alerte + ' (règle ' + $('Normaliser l’alerte').first().json.regle + ') pour ' + $('Normaliser l’alerte').first().json.fichier + ', déjà suivi dans ce dossier.' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "5f849ad2-c94d-5483-838f-c951cb52ab98",
+      "name": "Laisser arriver les alertes liées",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        400
+      ],
+      "parameters": {
+        "amount": 20,
+        "unit": "seconds"
+      },
+      "webhookId": "5f0a3c1e-0002-4a55-9c1e-50a200000002"
+    },
+    {
+      "id": "6832ee86-2040-553e-a97d-1e75fc966a00",
+      "name": "Chercher les fichiers liés",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://wazuh.indexer:9200/wazuh-alerts-*/_search",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ size: 50, sort: [{ timestamp: 'asc' }], _source: ['timestamp', 'id', 'rule.id', 'syscheck.path', 'syscheck.sha256_after'], query: { bool: { filter: [ { terms: { 'rule.id': ['550', '553', '554'] } }, { term: { 'agent.id': $('Normaliser l’alerte').first().json.agent } }, { range: { timestamp: { gte: $('Normaliser l’alerte').first().json.recu - 120000 } } } ] } } }) }}"
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "soarIndexeur0001",
+          "name": "SOAR - indexeur Wazuh"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "8daccd06-0434-5879-9f52-86a1a8236650",
+      "name": "Lister les analyseurs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        400
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://cortex:9001/cortex/api/analyzer?range=all",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCortex000001",
+          "name": "SOAR - Cortex"
+        }
+      }
+    },
+    {
+      "id": "72ee5bf8-6c34-5a10-8f13-663da54cefe3",
+      "name": "Une analyse par fichier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// Instances multiples, WCP-14 : le nombre de fichiers n'est connu qu'à l'exécution.\nconst origine = $('Normaliser l’alerte').first().json;\nconst analyseurs = $input.first().json.body;\nconst id = debut => (Array.isArray(analyseurs) ? analyseurs : []).find(a => a.name.startsWith(debut))?.id ?? 'absent';\nconst vus = new Map([[origine.fichier, origine.sha256]]);\nfor (const h of $('Chercher les fichiers liés').first().json.hits?.hits ?? []) {\n  const s = h._source.syscheck ?? {};\n  if (h._source.rule?.id === '553') { if (s.path !== origine.fichier) vus.delete(s.path); continue; }   // retiré entre-temps\n  if (/^\\/(srv\\/depot|etc\\/cron\\.d)\\/[\\w.@+-]{1,120}$/.test(s.path ?? '') && /^[0-9a-f]{64}$/.test(s.sha256_after ?? '')) vus.set(s.path, s.sha256_after);\n}\n// VirusTotal accorde 4 requêtes par minute à un compte gratuit.\nreturn [...vus].slice(0, 4).map(([fichier, sha256]) => ({ json: {\n  fichier, sha256, planifie: fichier.startsWith('/etc/cron.d/'), otx: id('OTXQuery'), virustotal: id('VirusTotal_GetReport'),\n} }));"
+      }
+    },
+    {
+      "id": "ab6910e3-bd60-5241-91da-9bc986baef21",
+      "name": "Cortex : OTX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://cortex:9001/cortex/api/analyzer/{{ $json.otx }}/run",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ data: $json.sha256, dataType: 'hash', tlp: 1, pap: 1, message: 'Alerte ' + $('Normaliser l’alerte').first().json.alerte }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCortex000001",
+          "name": "SOAR - Cortex"
+        }
+      }
+    },
+    {
+      "id": "c0e31221-9a44-549e-832f-d10ed3ad0c1a",
+      "name": "Cortex : VirusTotal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        500
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://cortex:9001/cortex/api/analyzer/{{ $json.virustotal }}/run",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ data: $json.sha256, dataType: 'hash', tlp: 1, pap: 1, message: 'Alerte ' + $('Normaliser l’alerte').first().json.alerte }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCortex000001",
+          "name": "SOAR - Cortex"
+        }
+      }
+    },
+    {
+      "id": "036d6237-ea86-5b6b-a6d6-d68f2d223c33",
+      "name": "Réunir les analyses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1980,
+        400
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      }
+    },
+    {
+      "id": "304fb675-1b4d-5bb1-b3bb-8f53265e4a32",
+      "name": "Attendre les rapports",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        400
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=http://cortex:9001/cortex/api/job/{{ $json.id ?? 'absent' }}/waitreport?atMost=90second",
+        "options": {
+          "timeout": 100000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarCortex000001",
+          "name": "SOAR - Cortex"
+        }
+      }
+    },
+    {
+      "id": "4e21c430-a370-5dbd-bcb5-beba7ced0649",
+      "name": "Retenir le pire verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        400
+      ],
+      "parameters": {
+        "jsCode": "// Synchronisation, WCP-3 : tous les rapports sont là, OTX d'abord, VirusTotal ensuite.\nconst fichiers = $('Une analyse par fichier').all().map(i => i.json);\nconst rapports = $input.all().map(i => i.json);\nconst n = fichiers.length;\nconst lire = r => {\n  if (r?.status !== 'Success') return { rang: -1, texte: /not ?found/i.test(r?.report?.errorMessage ?? '') ? 'jamais vu' : 'indisponible' };\n  const taxo = r.report?.summary?.taxonomies ?? [];\n  return { rang: Math.max(0, ...taxo.map(t => ({ malicious: 2, suspicious: 1 }[t.level] ?? 0))),\n    texte: taxo.map(t => `${t.predicate} = ${t.value} (${t.level})`).join(', ') || 'aucun signalement' };\n};\nconst liste = fichiers.map((f, i) => {\n  const o = lire(rapports[i]), v = lire(rapports[n + i]);\n  const rang = Math.max(o.rang, v.rang);\n  return { fichier: f.fichier, sha256: f.sha256, planifie: f.planifie, rang,\n    verdict: { '-1': 'inconnu', 0: 'sans signalement', 1: 'suspect', 2: 'malveillant' }[rang],\n    otx: o.texte, virustotal: v.texte };\n});\nconst malveillant = liste.some(f => f.rang === 2);\n// Une tâche planifiée apparue avec un fichier malveillant sert sans doute à le relancer.\nconst cibles = malveillant ? liste.filter(f => f.rang === 2 || f.planifie) : [];\nconst tableau = ['| Fichier | Verdict | OTX | VirusTotal |', '| --- | --- | --- | --- |',\n  ...liste.map(f => `| ${f.fichier} | ${f.verdict} | ${f.otx} | ${f.virustotal} |`)].join('\\n');\nreturn [{ json: { malveillant, liste, cibles, tableau } }];"
+      }
+    },
+    {
+      "id": "46013eee-32f4-5ddd-9065-6f66cc99e836",
+      "name": "Au moins un fichier malveillant ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.malveillant }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ce197e01-1905-5285-b382-4b40a5d649e6",
+      "name": "Créer une alerte à revoir",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        640
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://thehive:9000/thehive/api/v1/alert",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ type: 'integrite', source: 'wazuh', sourceRef: $('Normaliser l’alerte').first().json.alerte, title: 'Fichier à revoir sur ' + $('Normaliser l’alerte').first().json.machine, severity: 1, tlp: 2, pap: 2, tags: ['fichier-a-revoir', 'agent:' + $('Normaliser l’alerte').first().json.agent], description: 'Aucun fichier signalé comme malveillant. Aucune action sur la machine.\\n\\n' + $json.tableau }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "6cc1b9a7-4d9e-5dd7-832c-651e27d4b7bb",
+      "name": "Ouvrir le dossier TheHive",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://thehive:9000/thehive/api/v1/case",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: 'Fichier malveillant sur ' + $('Normaliser l’alerte').first().json.machine, severity: 3, tlp: 2, pap: 2, tags: ['fichier-malveillant', 'agent:' + $('Normaliser l’alerte').first().json.agent, 'T1105', 'T1059.004'].concat($json.cibles.some(f => f.planifie) ? ['T1053.003'] : [], $json.liste.map(f => 'sha256:' + f.sha256)), description: ['**Alerte Wazuh** ' + $('Normaliser l’alerte').first().json.alerte + ', règle ' + $('Normaliser l’alerte').first().json.regle + ', ' + $('Normaliser l’alerte').first().json.date, 'Machine : ' + $('Normaliser l’alerte').first().json.machine + ' (agent ' + $('Normaliser l’alerte').first().json.agent + ')', '', $json.tableau, '', 'Dossier ouvert par le workflow 2 (n8n), exécution ' + $execution.id].join('\\n') }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "93f54b79-c37d-59ab-96fb-30b5276eec15",
+      "name": "Joindre les empreintes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $json._id }}/observable",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ dataType: 'hash', data: [...new Set($('Retenir le pire verdict').first().json.cibles.map(f => f.sha256))], tlp: 2, pap: 2, ioc: true, tags: ['sha256'], message: $('Retenir le pire verdict').first().json.cibles.map(f => f.fichier).join(', ') }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "89d97163-d4d6-5c74-a7f0-e8bd9f8121ff",
+      "name": "Demander l’accord",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3300,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $('Ouvrir le dossier TheHive').first().json._id }}/task",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: 'Décider de la quarantaine', group: 'Décision', mandatory: true, status: 'InProgress', description: ['Fichiers concernés :', ...$('Retenir le pire verdict').first().json.cibles.map(f => '- `' + f.fichier + '` (' + f.verdict + (f.planifie ? ', tâche planifiée' : '') + ')'), '', '**[Ouvrir le formulaire de décision](' + $execution.resumeFormUrl + ')**', '', 'Sans réponse sous 30 minutes, rien n’est supprimé et le dossier est escaladé.'].join('\\n') }) }}"
+      },
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "ae285c48-3d90-5ca5-bfd4-c15d321ca3f4",
+      "name": "Attendre la décision",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3520,
+        300
+      ],
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Quarantaine de fichiers",
+        "formDescription": "={{ $('Retenir le pire verdict').first().json.cibles.map(f => f.fichier + ' : ' + f.verdict).join(' ; ') }}",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Décision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Accord"
+                  },
+                  {
+                    "option": "Refus"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Analyste",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Motif",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 30,
+        "resumeUnit": "minutes",
+        "options": {}
+      },
+      "webhookId": "5f0a3c1e-0002-4a55-9c1e-50a200000003"
+    },
+    {
+      "id": "20356dad-a019-569b-a4eb-21214d660610",
+      "name": "Lire la décision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Choix différé, WCP-16 : c'est le premier événement, réponse humaine ou fin du délai, qui décide.\nconst r = $input.first().json;\nconst net = v => String(v ?? '').replace(/[\\r\\n|<>]+/g, ' ').slice(0, 300);\nconst decision = { Accord: 'accord', Refus: 'refus' }[r['Décision']] ?? 'délai dépassé';\nreturn [{ json: { decision, sortie: { accord: 0, refus: 1 }[decision] ?? 2, analyste: net(r.Analyste), motif: net(r.Motif), le: Date.now() } }];"
+      }
+    },
+    {
+      "id": "faac4d84-f85a-5d00-9c53-866e648c5485",
+      "name": "Consigner la décision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3960,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $('Ouvrir le dossier TheHive').first().json._id }}/comment",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: $json.sortie === 2 ? 'Aucune réponse sous 30 minutes.' : 'Décision : ' + $json.decision + ', par ' + $json.analyste + '. Motif : ' + $json.motif }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "7abd751d-85a7-5d56-be06-7fd509ecdd51",
+      "name": "Mettre à jour la tâche",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4180,
+        300
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://thehive:9000/thehive/api/v1/task/{{ $('Demander l’accord').first().json._id }}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: $('Lire la décision').first().json.sortie === 2 ? 'Waiting' : 'Completed' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "adcdbcec-473a-589c-af0a-05df05e38c85",
+      "name": "Accord, refus ou délai ?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4400,
+        300
+      ],
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ $('Lire la décision').first().json.sortie }}"
+      }
+    },
+    {
+      "id": "85da249e-4dc8-5755-b80f-a58cdd0a8d69",
+      "name": "Ouvrir une session Wazuh",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4620,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://wazuh.manager:55000/security/user/authenticate",
+        "options": {
+          "allowUnauthorizedCerts": true
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth"
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "soarWazuhApi0001",
+          "name": "SOAR - API Wazuh"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "ff7d6237-384a-5dec-9de1-22ea408e82fc",
+      "name": "Un ordre par fichier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4840,
+        100
+      ],
+      "parameters": {
+        "jsCode": "return $('Retenir le pire verdict').first().json.cibles.map(f => ({ json: { fichier: f.fichier, sha256: f.sha256, jeton: $('Ouvrir une session Wazuh').first().json.data.token } }));"
+      }
+    },
+    {
+      "id": "bb48b6e1-f4a6-5cc3-8801-733bc3ccbcbd",
+      "name": "Mettre en quarantaine",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5060,
+        100
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://wazuh.manager:55000/active-response?agents_list={{ $('Normaliser l’alerte').first().json.agent }}",
+        "options": {
+          "allowUnauthorizedCerts": true
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ command: '!soar-quarantaine', arguments: [], alert: { data: { fichier: $json.fichier, sha256: $json.sha256 } } }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.jeton }}"
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "99faaf4b-8e15-5c93-b13c-0fdf7fae13b6",
+      "name": "Attendre 5 secondes",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        5280,
+        100
+      ],
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "webhookId": "5f0a3c1e-0002-4a55-9c1e-50a200000004",
+      "executeOnce": true
+    },
+    {
+      "id": "9865e607-652b-5647-a669-14e81754e585",
+      "name": "Chercher les suppressions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5500,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://wazuh.indexer:9200/wazuh-alerts-*/_search",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ size: 20, _source: ['timestamp', 'id', 'syscheck.path'], query: { bool: { filter: [ { term: { 'rule.id': '553' } }, { term: { 'agent.id': $('Normaliser l’alerte').first().json.agent } }, { terms: { 'syscheck.path': $('Retenir le pire verdict').first().json.cibles.map(f => f.fichier) } }, { range: { timestamp: { gte: $('Lire la décision').first().json.le - 5000 } } } ] } } }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "soarIndexeur0001",
+          "name": "SOAR - indexeur Wazuh"
+        }
+      }
+    },
+    {
+      "id": "8e89991e-a7e7-5673-a452-8449e8c0f984",
+      "name": "Tous les fichiers retirés ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5720,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ new Set(($json.hits?.hits ?? []).map(h => h._source.syscheck.path)).size === $('Retenir le pire verdict').first().json.cibles.length }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7a9cbd70-320b-5017-a74f-dd99689c4428",
+      "name": "Encore un essai ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5720,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $runIndex < 5 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "28680e53-2c02-53c9-b75f-420a4f51a9d2",
+      "name": "Clore le dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5940,
+        0
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $('Ouvrir le dossier TheHive').first().json._id }}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'TruePositive', impactStatus: 'WithImpact', summary: 'Quarantaine approuvée par ' + $('Lire la décision').first().json.analyste + '. Suppressions constatées par Wazuh (règle 553) : ' + $json.hits.hits.map(h => h._source.syscheck.path + ' à ' + h._source.timestamp).join(', ') }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "1e3ee1cc-7bba-5a73-919b-97eae4079f50",
+      "name": "Alerter l’analyste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5940,
+        320
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $('Ouvrir le dossier TheHive').first().json._id }}/task",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: 'Retirer les fichiers à la main', group: 'Réponse', mandatory: true, description: 'La quarantaine n’a pas été constatée après 6 contrôles. Lire /var/ossec/logs/active-responses.log sur ' + $('Normaliser l’alerte').first().json.machine + '.' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "69c5661a-c205-5d13-93bb-f1c112cc712f",
+      "name": "Clore sans agir",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4620,
+        320
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $('Ouvrir le dossier TheHive').first().json._id }}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'Indeterminate', summary: 'Quarantaine refusée par ' + $('Lire la décision').first().json.analyste + '. Motif : ' + $('Lire la décision').first().json.motif + '. Aucune action sur la machine.' }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "22899480-969b-52a1-9ec2-51a38c0bdb3c",
+      "name": "Escalader sans agir",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4620,
+        520
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://thehive:9000/thehive/api/v1/case/{{ $('Ouvrir le dossier TheHive').first().json._id }}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ severity: 4, addTags: ['escalade', 'delai-depasse'] }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "soarTheHive00001",
+          "name": "SOAR - TheHive"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Alerte d’intégrité": {
+      "main": [
+        [
+          {
+            "node": "Normaliser l’alerte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser l’alerte": {
+      "main": [
+        [
+          {
+            "node": "Chercher un dossier ouvert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher un dossier ouvert": {
+      "main": [
+        [
+          {
+            "node": "Fichier déjà suivi ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fichier déjà suivi ?": {
+      "main": [
+        [
+          {
+            "node": "Commenter le dossier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Laisser arriver les alertes liées",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Laisser arriver les alertes liées": {
+      "main": [
+        [
+          {
+            "node": "Chercher les fichiers liés",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher les fichiers liés": {
+      "main": [
+        [
+          {
+            "node": "Lister les analyseurs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lister les analyseurs": {
+      "main": [
+        [
+          {
+            "node": "Une analyse par fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Une analyse par fichier": {
+      "main": [
+        [
+          {
+            "node": "Cortex : OTX",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Cortex : VirusTotal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cortex : OTX": {
+      "main": [
+        [
+          {
+            "node": "Réunir les analyses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cortex : VirusTotal": {
+      "main": [
+        [
+          {
+            "node": "Réunir les analyses",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Réunir les analyses": {
+      "main": [
+        [
+          {
+            "node": "Attendre les rapports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre les rapports": {
+      "main": [
+        [
+          {
+            "node": "Retenir le pire verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retenir le pire verdict": {
+      "main": [
+        [
+          {
+            "node": "Au moins un fichier malveillant ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Au moins un fichier malveillant ?": {
+      "main": [
+        [
+          {
+            "node": "Ouvrir le dossier TheHive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Créer une alerte à revoir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ouvrir le dossier TheHive": {
+      "main": [
+        [
+          {
+            "node": "Joindre les empreintes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Joindre les empreintes": {
+      "main": [
+        [
+          {
+            "node": "Demander l’accord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demander l’accord": {
+      "main": [
+        [
+          {
+            "node": "Attendre la décision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre la décision": {
+      "main": [
+        [
+          {
+            "node": "Lire la décision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la décision": {
+      "main": [
+        [
+          {
+            "node": "Consigner la décision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consigner la décision": {
+      "main": [
+        [
+          {
+            "node": "Mettre à jour la tâche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre à jour la tâche": {
+      "main": [
+        [
+          {
+            "node": "Accord, refus ou délai ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accord, refus ou délai ?": {
+      "main": [
+        [
+          {
+            "node": "Ouvrir une session Wazuh",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clore sans agir",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalader sans agir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ouvrir une session Wazuh": {
+      "main": [
+        [
+          {
+            "node": "Un ordre par fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un ordre par fichier": {
+      "main": [
+        [
+          {
+            "node": "Mettre en quarantaine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre en quarantaine": {
+      "main": [
+        [
+          {
+            "node": "Attendre 5 secondes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre 5 secondes": {
+      "main": [
+        [
+          {
+            "node": "Chercher les suppressions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher les suppressions": {
+      "main": [
+        [
+          {
+            "node": "Tous les fichiers retirés ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tous les fichiers retirés ?": {
+      "main": [
+        [
+          {
+            "node": "Clore le dossier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Encore un essai ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encore un essai ?": {
+      "main": [
+        [
+          {
+            "node": "Attendre 5 secondes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alerter l’analyste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "timezone": "Africa/Tunis"
+  }
+}

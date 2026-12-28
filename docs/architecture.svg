@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 945" width="1400" height="945" font-family="Arial, Helvetica, sans-serif" fill="#0f172a"><title>Architecture de la plateforme SOAR</title><defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker></defs><rect width="1400" height="945" fill="#fff"/><rect x="10" y="60" width="1380" height="870" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" /><text x="26" y="85" font-size="15" font-weight="700">PC Windows 11, VMware Workstation</text>
+<rect x="40" y="110" width="250" height="650" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="1.5" /><text x="56" y="135" font-size="15" font-weight="700"></text>
+<text x="56" y="135" font-size="15" font-weight="700">Réseau labo, isolé</text><text x="56" y="155" font-size="12.5" fill="#475569">VMnet1, 192.168.42.0/24</text>
+<rect x="65" y="200" width="200" height="110" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="165.0" y="242.0" text-anchor="middle" font-size="15" font-weight="600">VM attaquant</text>
+<text x="165.0" y="260.0" text-anchor="middle" font-size="12.5" fill="#475569">.30, sans Internet</text>
+<text x="165.0" y="278.0" text-anchor="middle" font-size="12.5" fill="#475569">hydra, serveur HTTP</text>
+<rect x="65" y="480" width="200" height="150" rx="8" fill="#fef9c3" stroke="#a16207" stroke-width="1.5"/>
+<text x="165.0" y="533.0" text-anchor="middle" font-size="15" font-weight="600">VM victime</text>
+<text x="165.0" y="551.0" text-anchor="middle" font-size="12.5" fill="#475569">.20, sans Internet</text>
+<text x="165.0" y="569.0" text-anchor="middle" font-size="12.5" fill="#475569">SSH, auditd</text>
+<text x="165.0" y="587.0" text-anchor="middle" font-size="12.5" fill="#475569">Agent Wazuh (EDR)</text>
+<rect x="340" y="110" width="1020" height="650" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5" /><text x="356" y="135" font-size="15" font-weight="700">VM serveur, .10 : Docker Compose</text>
+<rect x="385" y="480" width="190" height="150" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="480.0" y="533.0" text-anchor="middle" font-size="15" font-weight="600">Wazuh 4.14.12</text>
+<text x="480.0" y="551.0" text-anchor="middle" font-size="12.5" fill="#475569">manager, indexer</text>
+<text x="480.0" y="569.0" text-anchor="middle" font-size="12.5" fill="#475569">tableau de bord</text>
+<text x="480.0" y="587.0" text-anchor="middle" font-size="12.5" fill="#475569">SIEM</text>
+<rect x="700" y="190" width="210" height="110" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="805.0" y="232.0" text-anchor="middle" font-size="15" font-weight="600">n8n 3.7.6</text>
+<text x="805.0" y="250.0" text-anchor="middle" font-size="12.5" fill="#475569">Workflow 1 : force brute</text>
+<text x="805.0" y="268.0" text-anchor="middle" font-size="12.5" fill="#475569">Workflow 2 : fichier</text>
+<rect x="700" y="480" width="210" height="150" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="805.0" y="542.0" text-anchor="middle" font-size="15" font-weight="600">Tracecat 1.6.0</text>
+<text x="805.0" y="560.0" text-anchor="middle" font-size="12.5" fill="#475569">Workflow 3 : compte</text>
+<text x="805.0" y="578.0" text-anchor="middle" font-size="12.5" fill="#475569">suspect, avis d’IA</text>
+<rect x="1110" y="190" width="210" height="110" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="1215.0" y="232.0" text-anchor="middle" font-size="15" font-weight="600">Cortex 4.2.0</text>
+<text x="1215.0" y="250.0" text-anchor="middle" font-size="12.5" fill="#475569">OTX, VirusTotal,</text>
+<text x="1215.0" y="268.0" text-anchor="middle" font-size="12.5" fill="#475569">AbuseIPDB</text>
+<rect x="1110" y="480" width="210" height="150" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="1215.0" y="542.0" text-anchor="middle" font-size="15" font-weight="600">TheHive 5.8.4</text>
+<text x="1215.0" y="560.0" text-anchor="middle" font-size="12.5" fill="#475569">dossiers, tâches,</text>
+<text x="1215.0" y="578.0" text-anchor="middle" font-size="12.5" fill="#475569">demandes d’accord</text>
+<rect x="700" y="810" width="210" height="80" rx="8" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
+<text x="805.0" y="846.0" text-anchor="middle" font-size="15" font-weight="600">Ollama, sur le PC</text>
+<text x="805.0" y="864.0" text-anchor="middle" font-size="12.5" fill="#475569">qwen3:4b-instruct</text>
+<rect x="1110" y="810" width="210" height="80" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="1215.0" y="846.0" text-anchor="middle" font-size="15" font-weight="600">Analyste</text>
+<text x="1215.0" y="864.0" text-anchor="middle" font-size="12.5" fill="#475569">décide dans TheHive</text>
+<rect x="1110" y="0" width="210" height="46" rx="8" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+<text x="1215.0" y="28.0" text-anchor="middle" font-size="15" font-weight="600">Sources CTI, Internet</text>
+<polyline points="165,310 165,478" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#r)" />
+<rect x="136.85" y="382" width="56.300000000000004" height="17" fill="#fff" opacity=".93"/><text x="165" y="395" text-anchor="middle" font-size="12.5" fill="#b91c1c">attaque</text>
+<polyline points="265,540 383,540" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)" />
+<rect x="285.5" y="519" width="77.0" height="17" fill="#fff" opacity=".93"/><text x="324" y="532" text-anchor="middle" font-size="12.5" fill="#1d4ed8">événements</text>
+<polyline points="385,590 267,590" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#r)" />
+<rect x="295.85" y="569" width="56.300000000000004" height="17" fill="#fff" opacity=".93"/><text x="324" y="582" text-anchor="middle" font-size="12.5" fill="#b91c1c">réponse</text>
+<polyline points="480,480 480,225 698,225" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)" />
+<rect x="530.8" y="205" width="118.4" height="34" fill="#fff" opacity=".93"/><text x="590" y="218" text-anchor="middle" font-size="12.5" fill="#1d4ed8">alertes, webhook</text><text x="590" y="234" text-anchor="middle" font-size="12.5" fill="#1d4ed8">avec jeton</text>
+<polyline points="575,530 698,530" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)" />
+<rect x="608.85" y="509" width="56.300000000000004" height="17" fill="#fff" opacity=".93"/><text x="637" y="522" text-anchor="middle" font-size="12.5" fill="#1d4ed8">alertes</text>
+<polyline points="700,270 540,270 540,478" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#r)" />
+<rect x="489.0" y="367" width="146.0" height="17" fill="#fff" opacity=".93"/><text x="562" y="380" text-anchor="middle" font-size="12.5" fill="#b91c1c">blocage, quarantaine</text>
+<polyline points="700,590 577,590" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#r)" />
+<rect x="591.6" y="569" width="90.80000000000001" height="17" fill="#fff" opacity=".93"/><text x="637" y="582" text-anchor="middle" font-size="12.5" fill="#b91c1c">verrouillage</text>
+<polyline points="910,230 1108,230" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)" />
+<rect x="978.4" y="209" width="63.2" height="17" fill="#fff" opacity=".93"/><text x="1010" y="222" text-anchor="middle" font-size="12.5" fill="#1d4ed8">analyses</text>
+<polyline points="910,275 1010,275 1010,520 1108,520" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)" />
+<rect x="978.4" y="387" width="63.2" height="17" fill="#fff" opacity=".93"/><text x="1010" y="400" text-anchor="middle" font-size="12.5" fill="#1d4ed8">dossiers</text>
+<polyline points="910,580 1108,580" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)" />
+<rect x="978.4" y="559" width="63.2" height="17" fill="#fff" opacity=".93"/><text x="1010" y="572" text-anchor="middle" font-size="12.5" fill="#1d4ed8">dossiers</text>
+<polyline points="1215,190 1215,48" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)" />
+<rect x="1162.7" y="77" width="104.60000000000001" height="17" fill="#fff" opacity=".93"/><text x="1215" y="90" text-anchor="middle" font-size="12.5" fill="#1d4ed8">empreintes, IP</text>
+<polyline points="805,630 805,808" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)" />
+<rect x="745.8" y="677" width="118.4" height="34" fill="#fff" opacity=".93"/><text x="805" y="690" text-anchor="middle" font-size="12.5" fill="#1d4ed8">faits, puis avis</text><text x="805" y="706" text-anchor="middle" font-size="12.5" fill="#1d4ed8">tunnel SSH</text>
+<polyline points="1215,810 1215,632" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)" />
+<rect x="1159.25" y="687" width="111.5" height="17" fill="#fff" opacity=".93"/><text x="1215" y="700" text-anchor="middle" font-size="12.5" fill="#1d4ed8">accord ou refus</text></svg>

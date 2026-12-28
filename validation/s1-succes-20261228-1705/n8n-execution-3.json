@@ -1,0 +1,430 @@
+{
+  "id": "3",
+  "workflow": "Workflow 1 - Bloquer une force brute SSH",
+  "statut": "success",
+  "debut": "2026-12-28T16:06:19.651Z",
+  "fin": "2026-12-28T16:06:22.687Z",
+  "erreur": null,
+  "noeuds": {
+    "Alerte Wazuh": [
+      {
+        "duree_ms": 1,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "headers": {
+                "accept-encoding": "identity",
+                "content-length": "1074",
+                "host": "n8n:5678",
+                "user-agent": "Python-urllib/3.10",
+                "content-type": "application/json",
+                "x-soar-token": "***",
+                "connection": "close"
+              },
+              "params": {},
+              "query": {},
+              "body": {
+                "timestamp": "2026-12-28T16:06:06.872+0000",
+                "rule": {
+                  "level": 12,
+                  "description": "Multiple authentication failures followed by a success.",
+                  "id": "40112",
+                  "mitre": {
+                    "id": [
+                      "T1078",
+                      "T1110"
+                    ],
+                    "tactic": [
+                      "Defense Evasion",
+                      "Persistence",
+                      "Privilege Escalation",
+                      "Initial Access",
+                      "Credential Access"
+                    ],
+                    "technique": [
+                      "Valid Accounts",
+                      "Brute Force"
+                    ]
+                  },
+                  "frequency": 2,
+                  "firedtimes": 1,
+                  "mail": true,
+                  "groups": [
+                    "syslog",
+                    "attacks"
+                  ],
+                  "pci_dss": [
+                    "10.2.4",
+                    "10.2.5",
+                    "11.4"
+                  ],
+                  "gpg13": [
+                    "7.1",
+                    "7.8"
+                  ],
+                  "gdpr": [
+                    "IV_35.7.d",
+                    "IV_32.2"
+                  ],
+                  "hipaa": [
+                    "164.312.b"
+                  ],
+                  "nist_800_53": [
+                    "AU.14",
+                    "AC.7",
+                    "SI.4"
+                  ],
+                  "tsc": [
+                    "CC6.1",
+                    "CC6.8",
+                    "CC7.2",
+                    "CC7.3"
+                  ]
+                },
+                "agent": {
+                  "id": "001",
+                  "name": "victime",
+                  "ip": "192.168.42.20"
+                },
+                "manager": {
+                  "name": "wazuh.manager"
+                },
+                "id": "1798473966.119527",
+                "full_log": "2026-12-28T17:06:05.920301+01:00 victime sshd[4770]: Accepted password for stagiaire from 192.168.42.30 port 32798 ssh2",
+                "predecoder": {
+                  "program_name": "sshd",
+                  "timestamp": "2026-12-28T17:06:05.920301+01:00"
+                },
+                "decoder": {
+                  "parent": "sshd",
+                  "name": "sshd"
+                },
+                "data": {
+                  "srcip": "192.168.42.30",
+                  "srcport": "32798",
+                  "dstuser": "stagiaire"
+                },
+                "location": "/var/log/auth.log"
+              },
+              "webhookUrl": "http://192.168.161.10:5678/webhook/ssh-force-brute",
+              "executionMode": "production"
+            }
+          ]
+        ]
+      }
+    ],
+    "Normaliser l’alerte": [
+      {
+        "duree_ms": 8,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "alerte": "1798473966.119527",
+              "regle": "40112",
+              "niveau": 12,
+              "description": "Multiple authentication failures followed by a success.",
+              "date": "2026-12-28T16:06:06.872+0000",
+              "agent": "001",
+              "machine": "victime",
+              "ip": "192.168.42.30",
+              "ip_publique": false,
+              "compte": "stagiaire",
+              "connexion_reussie": true,
+              "simulation": false,
+              "recu": 1798473979678
+            }
+          ]
+        ]
+      }
+    ],
+    "Chercher un dossier récent": [
+      {
+        "duree_ms": 167,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "body": [
+                {
+                  "_id": "~4026488",
+                  "_type": "Case",
+                  "_createdBy": "workflows@soar.labo",
+                  "_updatedBy": "workflows@soar.labo",
+                  "_createdAt": 1798473966553,
+                  "_updatedAt": 1798473978719,
+                  "number": 4,
+                  "title": "Force brute SSH sur victime depuis 192.168.42.30",
+                  "description": "**Alerte Wazuh** 1798473964.115532\n- Règle 5763 (niveau 10) : sshd: brute force trying to get access to the system. Authentication failed.\n- Date : 2026-12-28T16:06:04.867+0000\n- Machine : victime (agent 001)\n- IP source : 192.168.42.30\n- Compte visé : stagiaire\n\n**Enrichissement** : IP privée, sans réputation à chercher\n- Aucune source externe interrogée\n\nDossier ouvert par le workflow 1 (n8n), exécution 2",
+                  "severity": 2,
+                  "severityLabel": "MEDIUM",
+                  "startDate": 1798473966519,
+                  "endDate": 1798473978692,
+                  "tags": [
+                    "T1110.001",
+                    "ip:192.168.42.30",
+                    "ssh-force-brute"
+                  ],
+                  "flag": false,
+                  "tlp": 2,
+                  "tlpLabel": "AMBER",
+                  "pap": 2,
+                  "papLabel": "AMBER",
+                  "status": "TruePositive",
+                  "stage": "Closed",
+                  "summary": "Force brute sans connexion réussie. 192.168.42.30 bloquée 10 minutes sur victime, blocage confirmé par l’agent.",
+                  "impactStatus": "NoImpact",
+                  "assignee": "workflows@soar.labo",
+                  "access": {
+                    "_kind": "OrganisationAccessKind"
+                  },
+                  "customFields": [],
+                  "userPermissions": [
+                    "manageCase/create",
+                    "manageOrchestrator/readWorkflows",
+                    "manageAlert/update",
+                    "manageOrchestrator/deleteWorkflows",
+                    "manageOrchestrator/deleteVariables",
+                    "manageProcedure",
+                    "managePage",
+                    "manageObservable",
+                    "manageCase/delete",
+                    "manageCaseReport",
+                    "manageAlert/delete",
+                    "accessTheHiveFS",
+                    "manageDashboard",
+                    "manageKnowledgeBase",
+                    "manageAction",
+                    "manageOrchestrator/writeWorkflows",
+                    "manageShare",
+                    "manageAnalyse",
+                    "manageFunction/invoke",
+                    "manageTask",
+                    "manageCase/merge",
+                    "manageOrchestrator/readVariables",
+                    "manageCustomEvent",
+                    "manageAlert/import",
+                    "manageCase/changeOwnership",
+                    "manageComment",
+                    "manageAlert/reopen",
+                    "manageOrchestrator/writeVariables",
+                    "manageAlert/create",
+                    "manageCase/update",
+                    "manageCase/reopen"
+                  ],
+                  "extraData": {},
+                  "newDate": 1798473966519,
+                  "inProgressDate": 1798473978692,
+                  "closedDate": 1798473978693,
+                  "timeToDetect": 0,
+                  "timeToTriage": 12173,
+                  "timeToAcknowledge": 12173,
+                  "timeToResolve": 0,
+                  "handlingDuration": 1
+                }
+              ],
+              "headers": {
+                "trace-id": "9d3b26ec54a79cd1",
+                "request-time": "17",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 16:06:19 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ]
+        ]
+      }
+    ],
+    "Dossier déjà ouvert ?": [
+      {
+        "duree_ms": 1,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "body": [
+                {
+                  "_id": "~4026488",
+                  "_type": "Case",
+                  "_createdBy": "workflows@soar.labo",
+                  "_updatedBy": "workflows@soar.labo",
+                  "_createdAt": 1798473966553,
+                  "_updatedAt": 1798473978719,
+                  "number": 4,
+                  "title": "Force brute SSH sur victime depuis 192.168.42.30",
+                  "description": "**Alerte Wazuh** 1798473964.115532\n- Règle 5763 (niveau 10) : sshd: brute force trying to get access to the system. Authentication failed.\n- Date : 2026-12-28T16:06:04.867+0000\n- Machine : victime (agent 001)\n- IP source : 192.168.42.30\n- Compte visé : stagiaire\n\n**Enrichissement** : IP privée, sans réputation à chercher\n- Aucune source externe interrogée\n\nDossier ouvert par le workflow 1 (n8n), exécution 2",
+                  "severity": 2,
+                  "severityLabel": "MEDIUM",
+                  "startDate": 1798473966519,
+                  "endDate": 1798473978692,
+                  "tags": [
+                    "T1110.001",
+                    "ip:192.168.42.30",
+                    "ssh-force-brute"
+                  ],
+                  "flag": false,
+                  "tlp": 2,
+                  "tlpLabel": "AMBER",
+                  "pap": 2,
+                  "papLabel": "AMBER",
+                  "status": "TruePositive",
+                  "stage": "Closed",
+                  "summary": "Force brute sans connexion réussie. 192.168.42.30 bloquée 10 minutes sur victime, blocage confirmé par l’agent.",
+                  "impactStatus": "NoImpact",
+                  "assignee": "workflows@soar.labo",
+                  "access": {
+                    "_kind": "OrganisationAccessKind"
+                  },
+                  "customFields": [],
+                  "userPermissions": [
+                    "manageCase/create",
+                    "manageOrchestrator/readWorkflows",
+                    "manageAlert/update",
+                    "manageOrchestrator/deleteWorkflows",
+                    "manageOrchestrator/deleteVariables",
+                    "manageProcedure",
+                    "managePage",
+                    "manageObservable",
+                    "manageCase/delete",
+                    "manageCaseReport",
+                    "manageAlert/delete",
+                    "accessTheHiveFS",
+                    "manageDashboard",
+                    "manageKnowledgeBase",
+                    "manageAction",
+                    "manageOrchestrator/writeWorkflows",
+                    "manageShare",
+                    "manageAnalyse",
+                    "manageFunction/invoke",
+                    "manageTask",
+                    "manageCase/merge",
+                    "manageOrchestrator/readVariables",
+                    "manageCustomEvent",
+                    "manageAlert/import",
+                    "manageCase/changeOwnership",
+                    "manageComment",
+                    "manageAlert/reopen",
+                    "manageOrchestrator/writeVariables",
+                    "manageAlert/create",
+                    "manageCase/update",
+                    "manageCase/reopen"
+                  ],
+                  "extraData": {},
+                  "newDate": 1798473966519,
+                  "inProgressDate": 1798473978692,
+                  "closedDate": 1798473978693,
+                  "timeToDetect": 0,
+                  "timeToTriage": 12173,
+                  "timeToAcknowledge": 12173,
+                  "timeToResolve": 0,
+                  "handlingDuration": 1
+                }
+              ],
+              "headers": {
+                "trace-id": "9d3b26ec54a79cd1",
+                "request-time": "17",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 16:06:19 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ],
+          []
+        ]
+      }
+    ],
+    "Commenter le dossier": [
+      {
+        "duree_ms": 799,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "_id": "~8450152",
+              "_type": "Comment",
+              "createdBy": "workflows@soar.labo",
+              "createdAt": 1798473979912,
+              "message": "Nouvelle alerte 1798473966.119527 pour la même IP : règle 40112, Multiple authentication failures followed by a success. (2026-12-28T16:06:06.872+0000). Aucun second dossier ouvert.",
+              "isEdited": false,
+              "extraData": {},
+              "external": false
+            }
+          ]
+        ]
+      }
+    ],
+    "Connexion réussie entre-temps ?": [
+      {
+        "duree_ms": 2,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "_id": "~8450152",
+              "_type": "Comment",
+              "createdBy": "workflows@soar.labo",
+              "createdAt": 1798473979912,
+              "message": "Nouvelle alerte 1798473966.119527 pour la même IP : règle 40112, Multiple authentication failures followed by a success. (2026-12-28T16:06:06.872+0000). Aucun second dossier ouvert.",
+              "isEdited": false,
+              "extraData": {},
+              "external": false
+            }
+          ],
+          []
+        ]
+      }
+    ],
+    "Passer le dossier en gravité haute": [
+      {
+        "duree_ms": 1027,
+        "erreur": null,
+        "sorties": [
+          [
+            {}
+          ]
+        ]
+      }
+    ],
+    "Demander un nouveau mot de passe": [
+      {
+        "duree_ms": 1009,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "_id": "~4505728",
+              "_type": "Task",
+              "_createdBy": "workflows@soar.labo",
+              "_createdAt": 1798473981815,
+              "title": "Changer le mot de passe de stagiaire et relire ses sessions",
+              "group": "Remédiation",
+              "description": "Une connexion a réussi après les échecs : le compte est compromis. Changer le mot de passe, fermer les sessions, puis clore le dossier.",
+              "status": "Waiting",
+              "flag": false,
+              "order": 1,
+              "mandatory": true,
+              "extraData": {}
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,779 @@
+{
+  "id": "1",
+  "workflow": "Workflow 1 - Bloquer une force brute SSH",
+  "statut": "success",
+  "debut": "2026-12-28T15:41:43.002Z",
+  "fin": "2026-12-28T15:42:02.193Z",
+  "erreur": null,
+  "noeuds": {
+    "Alerte Wazuh": [
+      {
+        "duree_ms": 2,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "headers": {
+                "accept-encoding": "identity",
+                "content-length": "1848",
+                "host": "n8n:5678",
+                "user-agent": "Python-urllib/3.10",
+                "content-type": "application/json",
+                "x-soar-token": "***",
+                "connection": "close"
+              },
+              "params": {},
+              "query": {},
+              "body": {
+                "timestamp": "2026-12-28T15:41:42.200+0000",
+                "rule": {
+                  "level": 10,
+                  "description": "sshd: brute force trying to get access to the system. Authentication failed.",
+                  "id": "5763",
+                  "mitre": {
+                    "id": [
+                      "T1110"
+                    ],
+                    "tactic": [
+                      "Credential Access"
+                    ],
+                    "technique": [
+                      "Brute Force"
+                    ]
+                  },
+                  "frequency": 8,
+                  "firedtimes": 1,
+                  "mail": false,
+                  "groups": [
+                    "syslog",
+                    "sshd",
+                    "authentication_failures"
+                  ],
+                  "gdpr": [
+                    "IV_35.7.d",
+                    "IV_32.2"
+                  ],
+                  "hipaa": [
+                    "164.312.b"
+                  ],
+                  "nist_800_53": [
+                    "SI.4",
+                    "AU.14",
+                    "AC.7"
+                  ],
+                  "pci_dss": [
+                    "11.4",
+                    "10.2.4",
+                    "10.2.5"
+                  ],
+                  "tsc": [
+                    "CC6.1",
+                    "CC6.8",
+                    "CC7.2",
+                    "CC7.3"
+                  ]
+                },
+                "agent": {
+                  "id": "001",
+                  "name": "victime",
+                  "ip": "192.168.42.20"
+                },
+                "manager": {
+                  "name": "wazuh.manager"
+                },
+                "id": "1798472502.24690",
+                "previous_output": "2026-12-28T17:32:41.782846+01:00 victime sshd[2604]: Failed password for stagiaire from 192.168.42.30 port 58396 ssh2\n2026-12-28T17:32:41.754986+01:00 victime sshd[2602]: Failed password for stagiaire from 192.168.42.30 port 58376 ssh2\n2026-12-28T17:32:41.782702+01:00 victime sshd[2605]: Failed password for stagiaire from 192.168.42.30 port 58410 ssh2\n2026-12-28T17:32:38.097773+01:00 victime sshd[2604]: Failed password for stagiaire from 192.168.42.30 port 58396 ssh2\n2026-12-28T17:32:38.097682+01:00 victime sshd[2603]: Failed password for stagiaire from 192.168.42.30 port 58382 ssh2\n2026-12-28T17:32:38.097551+01:00 victime sshd[2605]: Failed password for stagiaire from 192.168.42.30 port 58410 ssh2\n2026-12-28T17:32:38.086372+01:00 victime sshd[2602]: Failed password for stagiaire from 192.168.42.30 port 58376 ssh2",
+                "full_log": "2026-12-28T17:32:41.782942+01:00 victime sshd[2603]: Failed password for stagiaire from 192.168.42.30 port 58382 ssh2",
+                "predecoder": {
+                  "program_name": "sshd",
+                  "timestamp": "2026-12-28T17:32:41.782942+01:00"
+                },
+                "decoder": {
+                  "parent": "sshd",
+                  "name": "sshd"
+                },
+                "data": {
+                  "srcip": "192.168.42.30",
+                  "srcport": "58382",
+                  "dstuser": "stagiaire"
+                },
+                "location": "/var/log/auth.log"
+              },
+              "webhookUrl": "http://192.168.161.10:5678/webhook/ssh-force-brute",
+              "executionMode": "production"
+            }
+          ]
+        ]
+      }
+    ],
+    "Normaliser l’alerte": [
+      {
+        "duree_ms": 79,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "alerte": "1798472502.24690",
+              "regle": "5763",
+              "niveau": 10,
+              "description": "sshd: brute force trying to get access to the system. Authentication failed.",
+              "date": "2026-12-28T15:41:42.200+0000",
+              "agent": "001",
+              "machine": "victime",
+              "ip": "192.168.42.30",
+              "ip_publique": false,
+              "compte": "stagiaire",
+              "connexion_reussie": false,
+              "simulation": false,
+              "recu": 1798472503130
+            }
+          ]
+        ]
+      }
+    ],
+    "Chercher un dossier récent": [
+      {
+        "duree_ms": 214,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "body": [],
+              "headers": {
+                "trace-id": "8839224eedaf69ff",
+                "request-time": "46",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 15:41:43 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ]
+        ]
+      }
+    ],
+    "Dossier déjà ouvert ?": [
+      {
+        "duree_ms": 3,
+        "erreur": null,
+        "sorties": [
+          [],
+          [
+            {
+              "body": [],
+              "headers": {
+                "trace-id": "8839224eedaf69ff",
+                "request-time": "46",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 15:41:43 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ]
+        ]
+      }
+    ],
+    "IP source publique ?": [
+      {
+        "duree_ms": 3,
+        "erreur": null,
+        "sorties": [
+          [],
+          [
+            {
+              "body": [],
+              "headers": {
+                "trace-id": "8839224eedaf69ff",
+                "request-time": "46",
+                "referrer-policy": "strict-origin-when-cross-origin",
+                "x-frame-options": "DENY",
+                "permissions-policy": "camera=(), microphone=(), geolocation=()",
+                "x-content-type-options": "nosniff",
+                "x-permitted-cross-domain-policies": "none",
+                "date": "Mon, 28 Dec 2026 15:41:43 GMT",
+                "connection": "close",
+                "transfer-encoding": "chunked",
+                "content-type": "application/json"
+              },
+              "statusCode": 200,
+              "statusMessage": "OK"
+            }
+          ]
+        ]
+      }
+    ],
+    "Noter « IP privée »": [
+      {
+        "duree_ms": 7,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "avis": "IP privée, sans réputation à chercher",
+              "score": 0,
+              "details": "Aucune source externe interrogée"
+            }
+          ]
+        ]
+      }
+    ],
+    "Ouvrir le dossier TheHive": [
+      {
+        "duree_ms": 768,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "_id": "~3948552",
+              "_type": "Case",
+              "_createdBy": "workflows@soar.labo",
+              "_createdAt": 1798472503468,
+              "number": 3,
+              "title": "Force brute SSH sur victime depuis 192.168.42.30",
+              "description": "**Alerte Wazuh** 1798472502.24690\n- Règle 5763 (niveau 10) : sshd: brute force trying to get access to the system. Authentication failed.\n- Date : 2026-12-28T15:41:42.200+0000\n- Machine : victime (agent 001)\n- IP source : 192.168.42.30\n- Compte visé : stagiaire\n\n**Enrichissement** : IP privée, sans réputation à chercher\n- Aucune source externe interrogée\n\nDossier ouvert par le workflow 1 (n8n), exécution 1",
+              "severity": 2,
+              "severityLabel": "MEDIUM",
+              "startDate": 1798472503444,
+              "tags": [
+                "T1110.001",
+                "ip:192.168.42.30",
+                "ssh-force-brute"
+              ],
+              "flag": false,
+              "tlp": 2,
+              "tlpLabel": "AMBER",
+              "pap": 2,
+              "papLabel": "AMBER",
+              "status": "New",
+              "stage": "New",
+              "assignee": "workflows@soar.labo",
+              "access": {
+                "_kind": "OrganisationAccessKind"
+              },
+              "customFields": [],
+              "userPermissions": [
+                "manageCase/create",
+                "manageOrchestrator/readWorkflows",
+                "manageAlert/update",
+                "manageOrchestrator/deleteWorkflows",
+                "manageOrchestrator/deleteVariables",
+                "manageProcedure",
+                "managePage",
+                "manageObservable",
+                "manageCase/delete",
+                "manageCaseReport",
+                "manageAlert/delete",
+                "accessTheHiveFS",
+                "manageDashboard",
+                "manageKnowledgeBase",
+                "manageAction",
+                "manageOrchestrator/writeWorkflows",
+                "manageShare",
+                "manageAnalyse",
+                "manageFunction/invoke",
+                "manageTask",
+                "manageCase/merge",
+                "manageOrchestrator/readVariables",
+                "manageCustomEvent",
+                "manageAlert/import",
+                "manageCase/changeOwnership",
+                "manageComment",
+                "manageAlert/reopen",
+                "manageOrchestrator/writeVariables",
+                "manageAlert/create",
+                "manageCase/update",
+                "manageCase/reopen"
+              ],
+              "extraData": {},
+              "newDate": 1798472503444,
+              "timeToDetect": 0
+            }
+          ]
+        ]
+      }
+    ],
+    "Joindre l’IP au dossier": [
+      {
+        "duree_ms": 1015,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "_id": "~3960840",
+              "_type": "Observable",
+              "_createdBy": "workflows@soar.labo",
+              "_createdAt": 1798472504210,
+              "dataType": "ip",
+              "data": "192.168.42.30",
+              "startDate": 1798472504210,
+              "tlp": 2,
+              "tlpLabel": "AMBER",
+              "pap": 2,
+              "papLabel": "AMBER",
+              "tags": [
+                "source"
+              ],
+              "ioc": true,
+              "sighted": false,
+              "reports": {},
+              "message": "Source de la force brute",
+              "extraData": {},
+              "ignoreSimilarity": false,
+              "external": false
+            }
+          ]
+        ]
+      }
+    ],
+    "Ouvrir une session Wazuh": [
+      {
+        "duree_ms": 4600,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "data": {
+                "token": "***"
+              },
+              "error": 0
+            }
+          ]
+        ]
+      }
+    ],
+    "Bloquer l’IP 10 minutes": [
+      {
+        "duree_ms": 78,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "data": {
+                "affected_items": [
+                  "001"
+                ],
+                "total_affected_items": 1,
+                "total_failed_items": 0,
+                "failed_items": []
+              },
+              "message": "AR command was sent to all agents",
+              "error": 0
+            }
+          ]
+        ]
+      }
+    ],
+    "Attendre 5 secondes": [
+      {
+        "duree_ms": 5001,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "data": {
+                "affected_items": [
+                  "001"
+                ],
+                "total_affected_items": 1,
+                "total_failed_items": 0,
+                "failed_items": []
+              },
+              "message": "AR command was sent to all agents",
+              "error": 0
+            }
+          ]
+        ]
+      },
+      {
+        "duree_ms": 5001,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "took": 42,
+              "timed_out": false,
+              "_shards": {
+                "total": 3,
+                "successful": 3,
+                "skipped": 0,
+                "failed": 0
+              },
+              "hits": {
+                "total": {
+                  "value": 0,
+                  "relation": "eq"
+                },
+                "max_score": null,
+                "hits": []
+              }
+            }
+          ]
+        ]
+      }
+    ],
+    "Relire le journal de réponse": [
+      {
+        "duree_ms": 309,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "took": 42,
+              "timed_out": false,
+              "_shards": {
+                "total": 3,
+                "successful": 3,
+                "skipped": 0,
+                "failed": 0
+              },
+              "hits": {
+                "total": {
+                  "value": 0,
+                  "relation": "eq"
+                },
+                "max_score": null,
+                "hits": []
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "duree_ms": 37,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "took": 17,
+              "timed_out": false,
+              "_shards": {
+                "total": 3,
+                "successful": 3,
+                "skipped": 0,
+                "failed": 0
+              },
+              "hits": {
+                "total": {
+                  "value": 1,
+                  "relation": "eq"
+                },
+                "max_score": null,
+                "hits": [
+                  {
+                    "_index": "wazuh-alerts-4.x-2026.12.28",
+                    "_id": "OtVQvaIBS7ChnZkdufkU",
+                    "_score": null,
+                    "_source": {
+                      "agent": {
+                        "ip": "192.168.42.20",
+                        "name": "victime",
+                        "id": "001"
+                      },
+                      "manager": {
+                        "name": "wazuh.manager"
+                      },
+                      "data": {
+                        "srcip": "192.168.42.30",
+                        "origin": {
+                          "module": "wazuh-execd",
+                          "name": "null"
+                        },
+                        "version": "1",
+                        "parameters": {
+                          "alert": {
+                            "data": {
+                              "srcip": "192.168.42.30"
+                            }
+                          },
+                          "extra_args": [],
+                          "program": "active-response/bin/firewall-drop"
+                        },
+                        "command": "add"
+                      },
+                      "rule": {
+                        "firedtimes": 1,
+                        "mail": false,
+                        "level": 3,
+                        "pci_dss": [
+                          "11.4"
+                        ],
+                        "tsc": [
+                          "CC6.1",
+                          "CC6.8",
+                          "CC7.2",
+                          "CC7.3",
+                          "CC7.4"
+                        ],
+                        "description": "Host Blocked by firewall-drop Active Response",
+                        "groups": [
+                          "ossec",
+                          "active_response"
+                        ],
+                        "id": "651",
+                        "nist_800_53": [
+                          "SI.4"
+                        ],
+                        "gpg13": [
+                          "4.13"
+                        ],
+                        "gdpr": [
+                          "IV_35.7.d"
+                        ]
+                      },
+                      "decoder": {
+                        "parent": "ar_log_json",
+                        "name": "ar_log_json"
+                      },
+                      "full_log": "2026/12/28 17:32:49 active-response/bin/firewall-drop: {\"version\":1,\"origin\":{\"name\":null,\"module\":\"wazuh-execd\"},\"command\":\"add\",\"parameters\":{\"extra_args\":[],\"alert\":{\"data\":{\"srcip\":\"192.168.42.30\"}},\"program\":\"active-response/bin/firewall-drop\"}}",
+                      "input": {
+                        "type": "log"
+                      },
+                      "@timestamp": "2026-12-28T15:41:51.025Z",
+                      "location": "/var/ossec/logs/active-responses.log",
+                      "id": "1798472511.31390",
+                      "timestamp": "2026-12-28T15:41:51.025+0000"
+                    },
+                    "sort": [
+                      1798472511025
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        ]
+      }
+    ],
+    "Blocage confirmé ?": [
+      {
+        "duree_ms": 2,
+        "erreur": null,
+        "sorties": [
+          [],
+          [
+            {
+              "took": 42,
+              "timed_out": false,
+              "_shards": {
+                "total": 3,
+                "successful": 3,
+                "skipped": 0,
+                "failed": 0
+              },
+              "hits": {
+                "total": {
+                  "value": 0,
+                  "relation": "eq"
+                },
+                "max_score": null,
+                "hits": []
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "duree_ms": 1,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "took": 17,
+              "timed_out": false,
+              "_shards": {
+                "total": 3,
+                "successful": 3,
+                "skipped": 0,
+                "failed": 0
+              },
+              "hits": {
+                "total": {
+                  "value": 1,
+                  "relation": "eq"
+                },
+                "max_score": null,
+                "hits": [
+                  {
+                    "_index": "wazuh-alerts-4.x-2026.12.28",
+                    "_id": "OtVQvaIBS7ChnZkdufkU",
+                    "_score": null,
+                    "_source": {
+                      "agent": {
+                        "ip": "192.168.42.20",
+                        "name": "victime",
+                        "id": "001"
+                      },
+                      "manager": {
+                        "name": "wazuh.manager"
+                      },
+                      "data": {
+                        "srcip": "192.168.42.30",
+                        "origin": {
+                          "module": "wazuh-execd",
+                          "name": "null"
+                        },
+                        "version": "1",
+                        "parameters": {
+                          "alert": {
+                            "data": {
+                              "srcip": "192.168.42.30"
+                            }
+                          },
+                          "extra_args": [],
+                          "program": "active-response/bin/firewall-drop"
+                        },
+                        "command": "add"
+                      },
+                      "rule": {
+                        "firedtimes": 1,
+                        "mail": false,
+                        "level": 3,
+                        "pci_dss": [
+                          "11.4"
+                        ],
+                        "tsc": [
+                          "CC6.1",
+                          "CC6.8",
+                          "CC7.2",
+                          "CC7.3",
+                          "CC7.4"
+                        ],
+                        "description": "Host Blocked by firewall-drop Active Response",
+                        "groups": [
+                          "ossec",
+                          "active_response"
+                        ],
+                        "id": "651",
+                        "nist_800_53": [
+                          "SI.4"
+                        ],
+                        "gpg13": [
+                          "4.13"
+                        ],
+                        "gdpr": [
+                          "IV_35.7.d"
+                        ]
+                      },
+                      "decoder": {
+                        "parent": "ar_log_json",
+                        "name": "ar_log_json"
+                      },
+                      "full_log": "2026/12/28 17:32:49 active-response/bin/firewall-drop: {\"version\":1,\"origin\":{\"name\":null,\"module\":\"wazuh-execd\"},\"command\":\"add\",\"parameters\":{\"extra_args\":[],\"alert\":{\"data\":{\"srcip\":\"192.168.42.30\"}},\"program\":\"active-response/bin/firewall-drop\"}}",
+                      "input": {
+                        "type": "log"
+                      },
+                      "@timestamp": "2026-12-28T15:41:51.025Z",
+                      "location": "/var/ossec/logs/active-responses.log",
+                      "id": "1798472511.31390",
+                      "timestamp": "2026-12-28T15:41:51.025+0000"
+                    },
+                    "sort": [
+                      1798472511025
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          []
+        ]
+      }
+    ],
+    "Encore un essai ?": [
+      {
+        "duree_ms": 0,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "took": 42,
+              "timed_out": false,
+              "_shards": {
+                "total": 3,
+                "successful": 3,
+                "skipped": 0,
+                "failed": 0
+              },
+              "hits": {
+                "total": {
+                  "value": 0,
+                  "relation": "eq"
+                },
+                "max_score": null,
+                "hits": []
+              }
+            }
+          ],
+          []
+        ]
+      }
+    ],
+    "Consigner le blocage": [
+      {
+        "duree_ms": 995,
+        "erreur": null,
+        "sorties": [
+          [
+            {
+              "_id": "~4403248",
+              "_type": "Comment",
+              "createdBy": "workflows@soar.labo",
+              "createdAt": 1798472520271,
+              "message": "Blocage confirmé par l’agent de victime : règle Wazuh 651, 2026-12-28T15:41:51.025+0000, alerte 1798472511.31390. Il sera levé après 10 minutes.",
+              "isEdited": false,
+              "extraData": {},
+              "external": false
+            }
+          ]
+        ]
+      }
+    ],
+    "Connexion réussie ?": [
+      {
+        "duree_ms": 2,
+        "erreur": null,
+        "sorties": [
+          [],
+          [
+            {
+              "_id": "~4403248",
+              "_type": "Comment",
+              "createdBy": "workflows@soar.labo",
+              "createdAt": 1798472520271,
+              "message": "Blocage confirmé par l’agent de victime : règle Wazuh 651, 2026-12-28T15:41:51.025+0000, alerte 1798472511.31390. Il sera levé après 10 minutes.",
+              "isEdited": false,
+              "extraData": {},
+              "external": false
+            }
+          ]
+        ]
+      }
+    ],
+    "Clore le dossier": [
+      {
+        "duree_ms": 1012,
+        "erreur": null,
+        "sorties": [
+          [
+            {}
+          ]
+        ]
+      }
+    ]
+  }
+}

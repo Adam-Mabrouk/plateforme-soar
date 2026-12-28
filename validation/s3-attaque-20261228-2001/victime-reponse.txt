@@ -1,0 +1,6 @@
+support2 L 2026-12-28 0 99999 7 -1
+2026/12/28 20:07:08 active-response/bin/disable-account: Starting
+2026/12/28 20:07:08 active-response/bin/disable-account: {"version":1,"origin":{"name":null,"module":"wazuh-execd"},"command":"add","parameters":{"extra_args":[],"alert":{"data":{"dstuser":"support2"}},"program":"active-response/bin/disable-account"}}
+2026/12/28 20:07:08 active-response/bin/disable-account: {"version":1,"origin":{"name":"disable-account","module":"active-response"},"command":"check_keys","parameters":{"keys":["support2"]}}
+2026/12/28 20:07:08 active-response/bin/disable-account: {"version":1,"origin":{"name":null,"module":"wazuh-execd"},"command":"continue","parameters":{"extra_args":[],"alert":{"data":{"dstuser":"support2"}},"program":"active-response/bin/disable-account"}}
+2026/12/28 20:07:08 active-response/bin/disable-account: Ended

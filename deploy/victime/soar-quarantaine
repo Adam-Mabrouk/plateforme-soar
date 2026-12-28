@@ -1,0 +1,64 @@
+#!/usr/bin/python3
+"""Réponse active Wazuh : met un fichier en quarantaine sur la victime.
+
+Lancée par le workflow 2 après l'accord d'un analyste. L'ordre contient le chemin et l'empreinte
+approuvés. Si le fichier a changé depuis, rien n'est fait.
+Installée dans /var/ossec/active-response/bin par « creer-vm.ps1 -Action N8n ».
+"""
+import datetime
+import hashlib
+import json
+import os
+import re
+import shutil
+import stat
+import sys
+
+DOSSIERS = ("/srv/depot", "/etc/cron.d")
+QUARANTAINE = "/var/ossec/quarantaine"
+JOURNAL = "/var/ossec/logs/active-responses.log"
+
+
+def noter(resultat, fichier, empreinte, detail=""):
+    date = datetime.datetime.now().strftime("%Y/%m/%d %H:%M:%S")
+    corps = {"resultat": resultat, "fichier": fichier, "sha256": empreinte, "detail": detail}
+    with open(JOURNAL, "a") as f:
+        f.write(f"{date} active-response/bin/soar-quarantaine: {json.dumps(corps, ensure_ascii=False)}\n")
+
+
+def main():
+    try:
+        donnees = json.loads(sys.stdin.readline())["parameters"]["alert"]["data"]
+        fichier, empreinte = str(donnees["fichier"]), str(donnees["sha256"])
+    except (ValueError, KeyError, TypeError):
+        noter("refus", "", "", "ordre illisible")
+        return 1
+    if not re.fullmatch(r"[0-9a-f]{64}", empreinte):
+        noter("refus", fichier, "", "empreinte invalide")
+        return 1
+    # Seulement un fichier ordinaire, placé directement dans un dossier surveillé.
+    if os.path.dirname(fichier) not in DOSSIERS or os.path.realpath(fichier) != fichier:
+        noter("refus", fichier, empreinte, "chemin hors des dossiers surveillés")
+        return 1
+    try:
+        fd = os.open(fichier, os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, "rb") as f:
+            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+                raise OSError("pas un fichier ordinaire")
+            constatee = hashlib.sha256(f.read()).hexdigest()
+    except OSError as e:
+        noter("refus", fichier, empreinte, str(e))
+        return 1
+    if constatee != empreinte:
+        noter("refus", fichier, empreinte, "le fichier a changé depuis l'accord")
+        return 1
+    os.makedirs(QUARANTAINE, mode=0o700, exist_ok=True)
+    cible = os.path.join(QUARANTAINE, f"{datetime.datetime.now():%Y%m%d-%H%M%S}_{empreinte[:12]}")
+    shutil.move(fichier, cible)
+    os.chmod(cible, 0)
+    noter("quarantaine", fichier, empreinte, cible)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

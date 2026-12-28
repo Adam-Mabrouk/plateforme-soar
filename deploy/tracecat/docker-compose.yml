@@ -1,0 +1,215 @@
+# Tracecat 1.6.0, réduit à ce que le workflow 3 utilise.
+# Retirés du fichier officiel : les services d'agents, MCP et l'interface de Temporal.
+# Temporal tourne en un seul binaire avec SQLite, comme dans docker-compose.lite.yml de Tracecat.
+name: soar-tracecat
+
+x-tracecat: &tracecat
+  image: ghcr.io/tracecathq/tracecat:1.6.0
+  restart: unless-stopped
+  networks: [interne]
+
+x-env: &env
+  LOG_LEVEL: WARNING
+  MALLOC_ARENA_MAX: 2
+  TRACECAT__APP_ENV: production
+  TRACECAT__API_URL: http://api:8000
+  TRACECAT__API_ROOT_PATH: /api
+  TRACECAT__PUBLIC_APP_URL: http://${GESTION_IP}:8080
+  TRACECAT__PUBLIC_API_URL: http://${GESTION_IP}:8080/api
+  TRACECAT__ALLOW_ORIGINS: http://${GESTION_IP}:8080
+  TRACECAT__AUTH_TYPES: basic
+  TRACECAT__AUTH_ALLOWED_DOMAINS: ""
+  TRACECAT__AUTH_MIN_PASSWORD_LENGTH: 12
+  TRACECAT__AUTH_SUPERADMIN_EMAIL: analyste@soar.labo
+  TRACECAT__DB_ENCRYPTION_KEY: ${TRACECAT_DB_ENCRYPTION_KEY:?lancer scripts/init-tracecat.sh}
+  TRACECAT__SERVICE_KEY: ${TRACECAT_SERVICE_KEY}
+  TRACECAT__SIGNING_SECRET: ${TRACECAT_SIGNING_SECRET}
+  USER_AUTH_SECRET: ${TRACECAT_USER_AUTH_SECRET}
+  TRACECAT__DB_SSLMODE: disable
+  TRACECAT__DB_URI: postgresql+psycopg://postgres:${TRACECAT_POSTGRES_PASSWORD}@postgres_db:5432/postgres
+  TRACECAT__FEATURE_FLAGS: ""
+  TRACECAT__RESULT_EXTERNALIZATION_THRESHOLD_BYTES: 128000
+  TRACECAT__BLOB_STORAGE_ENDPOINT: http://minio:9000
+  TRACECAT__BLOB_STORAGE_PRESIGNED_URL_ENDPOINT: http://${GESTION_IP}:8080/s3
+  TRACECAT__LOCAL_REPOSITORY_ENABLED: "false"
+  MINIO_ROOT_USER: tracecat
+  MINIO_ROOT_PASSWORD: ${TRACECAT_MINIO_PASSWORD}
+  REDIS_URL: redis://redis:6379
+  TEMPORAL__CLUSTER_URL: temporal:7233
+  TEMPORAL__CLUSTER_QUEUE: tracecat-task-queue
+  TEMPORAL__CLUSTER_NAMESPACE: default
+  TEMPORAL__API_KEY: ""
+
+x-attente: &attente
+  migrations: { condition: service_completed_successfully }
+  temporal: { condition: service_healthy }
+  minio: { condition: service_healthy }
+  redis: { condition: service_healthy }
+
+services:
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    networks:
+      interne:
+      gestion:
+        aliases: [tracecat]
+    ports: ["${GESTION_IP}:8080:8080"]
+    volumes: ["./config/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    mem_limit: 96m
+
+  ui:
+    image: ghcr.io/tracecathq/tracecat-ui:1.6.0
+    restart: unless-stopped
+    networks: [interne]
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_ENV: production
+      NEXT_PUBLIC_APP_URL: http://${GESTION_IP}:8080
+      NEXT_PUBLIC_API_URL: http://${GESTION_IP}:8080/api
+      NEXT_PUBLIC_AUTH_TYPES: basic
+      NEXT_SERVER_API_URL: http://api:8000
+      TRACECAT__SERVICE_KEY: ${TRACECAT_SERVICE_KEY}
+    mem_limit: 512m
+
+  api:
+    <<: *tracecat
+    environment:
+      <<: *env
+      TRACECAT__SERVICE_NAME: api
+    depends_on: *attente
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+    mem_limit: 1536m
+
+  worker:
+    <<: *tracecat
+    command: ["python", "-m", "tracecat.dsl.worker"]
+    environment:
+      <<: *env
+      TRACECAT__SERVICE_NAME: worker
+    depends_on: *attente
+    mem_limit: 1g
+
+  executor:
+    <<: *tracecat
+    command: ["python", "-m", "tracecat.executor.worker"]
+    networks: [interne, gestion]
+    # Ollama tourne sur le PC : creer-vm.ps1 ouvre un tunnel SSH vers cette adresse le temps du scénario 3.
+    extra_hosts: ["ollama.internal:host-gateway"]
+    environment:
+      <<: *env
+      TRACECAT__SERVICE_NAME: executor
+      TRACECAT__EXECUTOR_BACKEND: direct
+      TRACECAT__EXECUTOR_QUEUE: shared-action-queue
+      TRACECAT__EXECUTOR_MAX_CONCURRENT_ACTIVITIES: 4
+      TRACECAT__EXECUTOR_THREADPOOL_MAX_WORKERS: 4
+      PYTHONPATH: /home/apiuser/.local:/app/local_registry
+    volumes: ["cache:/var/lib/tracecat/sandbox-cache"]
+    depends_on: *attente
+    pids_limit: 1024
+    mem_limit: 2g
+
+  migrations:
+    <<: *tracecat
+    restart: "no"
+    command: ["python3", "-m", "tracecat.db.roles", "migrate"]
+    environment: *env
+    depends_on:
+      postgres_db: { condition: service_healthy }
+
+  postgres_db:
+    image: ghcr.io/tracecathq/tracecat-postgres:1
+    command: ["postgres", "-c", "shared_buffers=64MB"]
+    restart: unless-stopped
+    networks: [interne]
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${TRACECAT_POSTGRES_PASSWORD}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 180s
+    mem_limit: 512m
+
+  temporal-init:
+    image: temporalio/temporal:1.8.0
+    user: "0:0"
+    entrypoint: ["chown", "-R", "1000:1000", "/data"]
+    network_mode: none
+    volumes: ["temporal:/data"]
+
+  temporal:
+    image: temporalio/temporal:1.8.0
+    user: "1000:1000"
+    command: [server, start-dev, --ip=0.0.0.0, --db-filename=/data/temporal.db, --namespace=default, --headless, --log-level=warn]
+    restart: unless-stopped
+    networks: [interne]
+    volumes: ["temporal:/data"]
+    depends_on:
+      temporal-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+    mem_limit: 512m
+
+  minio-init:
+    image: cgr.dev/chainguard/minio:latest@sha256:6a1d0b45c8669726bba580ced0bfa4cb9fdeed1ed636dfabd81d1577beb6937b
+    user: "0:0"
+    entrypoint: ["chown", "-R", "65532:65532", "/data"]
+    network_mode: none
+    volumes: ["minio:/data"]
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest@sha256:6a1d0b45c8669726bba580ced0bfa4cb9fdeed1ed636dfabd81d1577beb6937b
+    command: server /data
+    restart: unless-stopped
+    networks: [interne]
+    environment:
+      MINIO_ROOT_USER: tracecat
+      MINIO_ROOT_PASSWORD: ${TRACECAT_MINIO_PASSWORD}
+    volumes: ["minio:/data"]
+    depends_on:
+      minio-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    mem_limit: 384m
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    networks: [interne]
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    mem_limit: 128m
+
+volumes:
+  postgres:
+  temporal:
+  minio:
+  redis:
+  cache:
+
+networks:
+  interne:
+  gestion:
+    name: soar-gestion
+    external: true

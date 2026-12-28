@@ -1,0 +1,50 @@
+#!/var/ossec/framework/python/bin/python3
+"""Envoie une alerte Wazuh à un workflow SOAR.
+
+Appelé par wazuh-integratord : custom-soar <fichier de l'alerte> <api_key> <hook_url> ...
+Le jeton n'est pas dans ossec.conf, qui est versionné.
+"""
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+
+JOURNAL = "/var/ossec/logs/integrations.log"
+
+
+def noter(texte):
+    with open(JOURNAL, "a") as f:
+        f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%S%z')} custom-soar: {texte}\n")
+
+
+def main():
+    alerte = open(sys.argv[1], "rb").read()
+    url = nom = sys.argv[3]
+    entetes = {"Content-Type": "application/json"}
+    if nom == "tracecat":
+        # Tracecat crée lui-même l'adresse et la clé du webhook : voir scripts/configurer-tracecat.py.
+        acces = json.load(open("/var/ossec/etc/soar_tracecat"))
+        url, entetes["x-tracecat-api-key"] = acces["url"], acces["cle"]
+    else:
+        entetes["X-SOAR-Token"] = open("/var/ossec/etc/soar_webhook_token").read().strip()
+    erreur = None
+    for essai in range(4):
+        time.sleep(2 * essai)
+        try:
+            req = urllib.request.Request(url, alerte, entetes)
+            with urllib.request.urlopen(req, timeout=180) as r:
+                noter(f"alerte envoyée à {nom} : HTTP {r.status}")
+                return 0
+        except TimeoutError as e:
+            # n8n a reçu l'alerte et la garde en file : la renvoyer ferait un doublon.
+            erreur = e
+            break
+        except (urllib.error.URLError, OSError) as e:
+            erreur = e
+    noter(f"échec de l'envoi à {nom} : {erreur}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="https://soar.labo/bpmn">
+  <collaboration id="Collaboration_1">
+      <participant id="Pool" name="Workflow 1 : bloquer une force brute SSH (n8n)" processRef="Process_1"/>
+      <participant id="Wazuh" name="Wazuh, manager"/>
+      <participant id="Agent" name="Agent Wazuh de la victime"/>
+      <messageFlow id="M0" name="règle 5763 ou 40112" sourceRef="Wazuh" targetRef="debut"/>
+      <messageFlow id="M1" name="firewall-drop, 600 s" sourceRef="bloquer" targetRef="Agent"/>
+  </collaboration>
+  <process id="Process_1" isExecutable="false">
+      <startEvent id="debut" name="Alerte Wazuh"><outgoing>F00</outgoing><messageEventDefinition id="debut_m"/></startEvent>
+      <scriptTask id="norm" name="Normaliser l’alerte"><incoming>F00</incoming><outgoing>F01</outgoing></scriptTask>
+      <serviceTask id="cherche" name="Chercher un dossier récent"><incoming>F01</incoming><outgoing>F02</outgoing></serviceTask>
+      <exclusiveGateway id="g_ouvert" name="Dossier déjà ouvert ?"><incoming>F02</incoming><outgoing>F03</outgoing><outgoing>F17</outgoing></exclusiveGateway>
+      <exclusiveGateway id="g_pub" name="IP source publique ?"><incoming>F03</incoming><outgoing>F04</outgoing><outgoing>F13</outgoing></exclusiveGateway>
+      <serviceTask id="lister" name="Lister les analyseurs"><incoming>F04</incoming><outgoing>F05</outgoing></serviceTask>
+      <parallelGateway id="sep"><incoming>F05</incoming><outgoing>F06</outgoing><outgoing>F07</outgoing></parallelGateway>
+      <serviceTask id="otx" name="Cortex : OTX"><incoming>F06</incoming><outgoing>F08</outgoing></serviceTask>
+      <serviceTask id="abuse" name="Cortex : AbuseIPDB"><incoming>F07</incoming><outgoing>F09</outgoing></serviceTask>
+      <parallelGateway id="join" name="Réunir les deux analyses"><incoming>F08</incoming><incoming>F09</incoming><outgoing>F10</outgoing></parallelGateway>
+      <serviceTask id="rapports" name="Attendre les rapports"><incoming>F10</incoming><outgoing>F11</outgoing></serviceTask>
+      <scriptTask id="score" name="Calculer un score"><incoming>F11</incoming><outgoing>F12</outgoing></scriptTask>
+      <scriptTask id="prive" name="Noter « IP privée »"><incoming>F13</incoming><outgoing>F14</outgoing></scriptTask>
+      <exclusiveGateway id="m1"><incoming>F12</incoming><incoming>F14</incoming><outgoing>F15</outgoing></exclusiveGateway>
+      <serviceTask id="ouvrir" name="Ouvrir le dossier TheHive"><incoming>F15</incoming><outgoing>F16</outgoing></serviceTask>
+      <serviceTask id="commenter" name="Commenter le dossier"><incoming>F17</incoming><outgoing>F18</outgoing></serviceTask>
+      <exclusiveGateway id="g_entre" name="Connexion réussie entre-temps ?"><incoming>F18</incoming><outgoing>F19</outgoing><outgoing>F20</outgoing></exclusiveGateway>
+      <endEvent id="fin0" name="Alerte ajoutée au dossier"><incoming>F20</incoming></endEvent>
+      <serviceTask id="joindre" name="Joindre l’IP au dossier"><incoming>F16</incoming><outgoing>F21</outgoing></serviceTask>
+      <serviceTask id="session" name="Ouvrir une session Wazuh"><incoming>F21</incoming><outgoing>F22</outgoing></serviceTask>
+      <serviceTask id="bloquer" name="Bloquer l’IP 10 minutes"><incoming>F22</incoming><outgoing>F23</outgoing></serviceTask>
+      <exclusiveGateway id="m2"><incoming>F23</incoming><incoming>F34</incoming><outgoing>F24</outgoing></exclusiveGateway>
+      <intermediateCatchEvent id="t5" name="Attendre 5 secondes"><incoming>F24</incoming><outgoing>F25</outgoing><timerEventDefinition id="t5_t"><timeDuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="tFormalExpression">PT5S</timeDuration></timerEventDefinition></intermediateCatchEvent>
+      <serviceTask id="relire" name="Relire le journal de réponse"><incoming>F25</incoming><outgoing>F26</outgoing></serviceTask>
+      <exclusiveGateway id="g_conf" name="Blocage confirmé ?"><incoming>F26</incoming><outgoing>F27</outgoing><outgoing>F33</outgoing></exclusiveGateway>
+      <serviceTask id="consigner" name="Consigner le blocage"><incoming>F27</incoming><outgoing>F28</outgoing></serviceTask>
+      <exclusiveGateway id="g_conn" name="Connexion réussie ?"><incoming>F28</incoming><outgoing>F29</outgoing><outgoing>F37</outgoing></exclusiveGateway>
+      <exclusiveGateway id="m3"><incoming>F19</incoming><incoming>F29</incoming><outgoing>F30</outgoing></exclusiveGateway>
+      <serviceTask id="haute" name="Passer le dossier en gravité haute"><incoming>F30</incoming><outgoing>F31</outgoing></serviceTask>
+      <serviceTask id="mdp" name="Demander un nouveau mot de passe"><incoming>F31</incoming><outgoing>F32</outgoing></serviceTask>
+      <endEvent id="fin1" name="Dossier à suivre"><incoming>F32</incoming></endEvent>
+      <exclusiveGateway id="g_essai" name="Encore un essai ?"><incoming>F33</incoming><outgoing>F34</outgoing><outgoing>F35</outgoing></exclusiveGateway>
+      <serviceTask id="alerter" name="Alerter l’analyste"><incoming>F35</incoming><outgoing>F36</outgoing></serviceTask>
+      <endEvent id="fin2" name="À bloquer à la main"><incoming>F36</incoming></endEvent>
+      <serviceTask id="clore" name="Clore le dossier"><incoming>F37</incoming><outgoing>F38</outgoing></serviceTask>
+      <endEvent id="fin3" name="Dossier clos"><incoming>F38</incoming></endEvent>
+      <sequenceFlow id="F00" sourceRef="debut" targetRef="norm"/>
+      <sequenceFlow id="F01" sourceRef="norm" targetRef="cherche"/>
+      <sequenceFlow id="F02" sourceRef="cherche" targetRef="g_ouvert"/>
+      <sequenceFlow id="F03" sourceRef="g_ouvert" targetRef="g_pub" name="non"/>
+      <sequenceFlow id="F04" sourceRef="g_pub" targetRef="lister" name="oui"/>
+      <sequenceFlow id="F05" sourceRef="lister" targetRef="sep"/>
+      <sequenceFlow id="F06" sourceRef="sep" targetRef="otx"/>
+      <sequenceFlow id="F07" sourceRef="sep" targetRef="abuse"/>
+      <sequenceFlow id="F08" sourceRef="otx" targetRef="join"/>
+      <sequenceFlow id="F09" sourceRef="abuse" targetRef="join"/>
+      <sequenceFlow id="F10" sourceRef="join" targetRef="rapports"/>
+      <sequenceFlow id="F11" sourceRef="rapports" targetRef="score"/>
+      <sequenceFlow id="F12" sourceRef="score" targetRef="m1"/>
+      <sequenceFlow id="F13" sourceRef="g_pub" targetRef="prive" name="non"/>
+      <sequenceFlow id="F14" sourceRef="prive" targetRef="m1"/>
+      <sequenceFlow id="F15" sourceRef="m1" targetRef="ouvrir"/>
+      <sequenceFlow id="F16" sourceRef="ouvrir" targetRef="joindre"/>
+      <sequenceFlow id="F17" sourceRef="g_ouvert" targetRef="commenter" name="oui"/>
+      <sequenceFlow id="F18" sourceRef="commenter" targetRef="g_entre"/>
+      <sequenceFlow id="F19" sourceRef="g_entre" targetRef="m3" name="oui"/>
+      <sequenceFlow id="F20" sourceRef="g_entre" targetRef="fin0" name="non"/>
+      <sequenceFlow id="F21" sourceRef="joindre" targetRef="session"/>
+      <sequenceFlow id="F22" sourceRef="session" targetRef="bloquer"/>
+      <sequenceFlow id="F23" sourceRef="bloquer" targetRef="m2"/>
+      <sequenceFlow id="F24" sourceRef="m2" targetRef="t5"/>
+      <sequenceFlow id="F25" sourceRef="t5" targetRef="relire"/>
+      <sequenceFlow id="F26" sourceRef="relire" targetRef="g_conf"/>
+      <sequenceFlow id="F27" sourceRef="g_conf" targetRef="consigner" name="oui"/>
+      <sequenceFlow id="F28" sourceRef="consigner" targetRef="g_conn"/>
+      <sequenceFlow id="F29" sourceRef="g_conn" targetRef="m3" name="oui"/>
+      <sequenceFlow id="F30" sourceRef="m3" targetRef="haute"/>
+      <sequenceFlow id="F31" sourceRef="haute" targetRef="mdp"/>
+      <sequenceFlow id="F32" sourceRef="mdp" targetRef="fin1"/>
+      <sequenceFlow id="F33" sourceRef="g_conf" targetRef="g_essai" name="non"/>
+      <sequenceFlow id="F34" sourceRef="g_essai" targetRef="m2" name="oui"/>
+      <sequenceFlow id="F35" sourceRef="g_essai" targetRef="alerter" name="non"/>
+      <sequenceFlow id="F36" sourceRef="alerter" targetRef="fin2"/>
+      <sequenceFlow id="F37" sourceRef="g_conn" targetRef="clore" name="non"/>
+      <sequenceFlow id="F38" sourceRef="clore" targetRef="fin3"/>
+      <textAnnotation id="A0"><text>WCP-1 Séquence</text></textAnnotation><association id="L0" associationDirection="None" sourceRef="norm" targetRef="A0"/>
+      <textAnnotation id="A1"><text>WCP-4 Choix exclusif</text></textAnnotation><association id="L1" associationDirection="None" sourceRef="g_ouvert" targetRef="A1"/>
+      <textAnnotation id="A2"><text>WCP-2 Séparation parallèle</text></textAnnotation><association id="L2" associationDirection="None" sourceRef="sep" targetRef="A2"/>
+      <textAnnotation id="A3"><text>WCP-3 Synchronisation</text></textAnnotation><association id="L3" associationDirection="None" sourceRef="join" targetRef="A3"/>
+      <textAnnotation id="A4"><text>WCP-5 Fusion simple</text></textAnnotation><association id="L4" associationDirection="None" sourceRef="m1" targetRef="A4"/>
+      <textAnnotation id="A5"><text>WCP-21 Boucle structurée</text></textAnnotation><association id="L5" associationDirection="None" sourceRef="m2" targetRef="A5"/>
+  </process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool" isHorizontal="true"><dc:Bounds x="30" y="140" width="2188" height="980"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Wazuh_di" bpmnElement="Wazuh" isHorizontal="true"><dc:Bounds x="90" y="50" width="2128" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Agent_di" bpmnElement="Agent" isHorizontal="true"><dc:Bounds x="90" y="1170" width="2128" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F00_di" bpmnElement="F00"><di:waypoint x="184" y="330"/><di:waypoint x="257" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F01_di" bpmnElement="F01"><di:waypoint x="379" y="330"/><di:waypoint x="409" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F02_di" bpmnElement="F02"><di:waypoint x="531" y="330"/><di:waypoint x="597" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F03_di" bpmnElement="F03"><di:waypoint x="647" y="330"/><di:waypoint x="749" y="330"/><bpmndi:BPMNLabel><dc:Bounds x="653" y="313" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04_di" bpmnElement="F04"><di:waypoint x="799" y="330"/><di:waypoint x="865" y="330"/><bpmndi:BPMNLabel><dc:Bounds x="805" y="313" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F05_di" bpmnElement="F05"><di:waypoint x="987" y="330"/><di:waypoint x="1053" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F06_di" bpmnElement="F06"><di:waypoint x="1078" y="305"/><di:waypoint x="1078" y="210"/><di:waypoint x="1169" y="210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F07_di" bpmnElement="F07"><di:waypoint x="1103" y="330"/><di:waypoint x="1169" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F08_di" bpmnElement="F08"><di:waypoint x="1291" y="210"/><di:waypoint x="1382" y="210"/><di:waypoint x="1382" y="305"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F09_di" bpmnElement="F09"><di:waypoint x="1291" y="330"/><di:waypoint x="1357" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10"><di:waypoint x="1407" y="330"/><di:waypoint x="1473" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11"><di:waypoint x="1595" y="330"/><di:waypoint x="1625" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12"><di:waypoint x="1747" y="330"/><di:waypoint x="1813" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13"><di:waypoint x="774" y="355"/><di:waypoint x="774" y="450"/><di:waypoint x="865" y="450"/><bpmndi:BPMNLabel><dc:Bounds x="780" y="359" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14"><di:waypoint x="987" y="450"/><di:waypoint x="1838" y="450"/><di:waypoint x="1838" y="355"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15"><di:waypoint x="1863" y="330"/><di:waypoint x="1929" y="330"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16"><di:waypoint x="2051" y="330"/><di:waypoint x="2065" y="330"/><di:waypoint x="2065" y="750"/><di:waypoint x="243" y="750"/><di:waypoint x="243" y="810"/><di:waypoint x="257" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17"><di:waypoint x="622" y="355"/><di:waypoint x="622" y="570"/><di:waypoint x="713" y="570"/><bpmndi:BPMNLabel><dc:Bounds x="628" y="359" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18"><di:waypoint x="835" y="570"/><di:waypoint x="901" y="570"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19"><di:waypoint x="951" y="570"/><di:waypoint x="1686" y="570"/><di:waypoint x="1686" y="785"/><bpmndi:BPMNLabel><dc:Bounds x="957" y="553" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20"><di:waypoint x="926" y="595"/><di:waypoint x="926" y="672"/><bpmndi:BPMNLabel><dc:Bounds x="932" y="599" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21"><di:waypoint x="379" y="810"/><di:waypoint x="409" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22"><di:waypoint x="531" y="810"/><di:waypoint x="561" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F23_di" bpmnElement="F23"><di:waypoint x="683" y="810"/><di:waypoint x="749" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_di" bpmnElement="F24"><di:waypoint x="799" y="810"/><di:waypoint x="908" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F25_di" bpmnElement="F25"><di:waypoint x="944" y="810"/><di:waypoint x="1017" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F26_di" bpmnElement="F26"><di:waypoint x="1139" y="810"/><di:waypoint x="1205" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F27_di" bpmnElement="F27"><di:waypoint x="1255" y="810"/><di:waypoint x="1321" y="810"/><bpmndi:BPMNLabel><dc:Bounds x="1261" y="793" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F28_di" bpmnElement="F28"><di:waypoint x="1443" y="810"/><di:waypoint x="1509" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F29_di" bpmnElement="F29"><di:waypoint x="1559" y="810"/><di:waypoint x="1661" y="810"/><bpmndi:BPMNLabel><dc:Bounds x="1565" y="793" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F30_di" bpmnElement="F30"><di:waypoint x="1711" y="810"/><di:waypoint x="1777" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F31_di" bpmnElement="F31"><di:waypoint x="1899" y="810"/><di:waypoint x="1929" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F32_di" bpmnElement="F32"><di:waypoint x="2051" y="810"/><di:waypoint x="2124" y="810"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F33_di" bpmnElement="F33"><di:waypoint x="1230" y="835"/><di:waypoint x="1230" y="905"/><bpmndi:BPMNLabel><dc:Bounds x="1236" y="839" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F34_di" bpmnElement="F34"><di:waypoint x="1205" y="930"/><di:waypoint x="774" y="930"/><di:waypoint x="774" y="835"/><bpmndi:BPMNLabel><dc:Bounds x="1178" y="913" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F35_di" bpmnElement="F35"><di:waypoint x="1255" y="930"/><di:waypoint x="1321" y="930"/><bpmndi:BPMNLabel><dc:Bounds x="1261" y="913" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F36_di" bpmnElement="F36"><di:waypoint x="1382" y="966"/><di:waypoint x="1382" y="1032"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F37_di" bpmnElement="F37"><di:waypoint x="1534" y="835"/><di:waypoint x="1534" y="930"/><di:waypoint x="1625" y="930"/><bpmndi:BPMNLabel><dc:Bounds x="1540" y="839" width="23" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F38_di" bpmnElement="F38"><di:waypoint x="1747" y="930"/><di:waypoint x="1820" y="930"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="debut_di" bpmnElement="debut"><dc:Bounds x="148" y="312" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="106" y="353" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="norm_di" bpmnElement="norm"><dc:Bounds x="257" y="294" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="cherche_di" bpmnElement="cherche"><dc:Bounds x="409" y="294" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_ouvert_di" bpmnElement="g_ouvert" isMarkerVisible="true"><dc:Bounds x="597" y="305" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="534" y="283" width="80" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_pub_di" bpmnElement="g_pub" isMarkerVisible="true"><dc:Bounds x="749" y="305" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="714" y="272" width="120" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lister_di" bpmnElement="lister"><dc:Bounds x="865" y="294" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sep_di" bpmnElement="sep"><dc:Bounds x="1053" y="305" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="otx_di" bpmnElement="otx"><dc:Bounds x="1169" y="174" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="abuse_di" bpmnElement="abuse"><dc:Bounds x="1169" y="294" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="join_di" bpmnElement="join"><dc:Bounds x="1357" y="305" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1322" y="360" width="120" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="rapports_di" bpmnElement="rapports"><dc:Bounds x="1473" y="294" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="score_di" bpmnElement="score"><dc:Bounds x="1625" y="294" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="prive_di" bpmnElement="prive"><dc:Bounds x="865" y="414" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m1_di" bpmnElement="m1" isMarkerVisible="true"><dc:Bounds x="1813" y="305" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ouvrir_di" bpmnElement="ouvrir"><dc:Bounds x="1929" y="294" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="commenter_di" bpmnElement="commenter"><dc:Bounds x="713" y="534" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_entre_di" bpmnElement="g_entre" isMarkerVisible="true"><dc:Bounds x="901" y="545" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="866" y="512" width="120" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin0_di" bpmnElement="fin0"><dc:Bounds x="908" y="672" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="938" y="712" width="150" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="joindre_di" bpmnElement="joindre"><dc:Bounds x="257" y="774" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="session_di" bpmnElement="session"><dc:Bounds x="409" y="774" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="bloquer_di" bpmnElement="bloquer"><dc:Bounds x="561" y="774" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m2_di" bpmnElement="m2" isMarkerVisible="true"><dc:Bounds x="749" y="785" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t5_di" bpmnElement="t5"><dc:Bounds x="908" y="792" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="866" y="833" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="relire_di" bpmnElement="relire"><dc:Bounds x="1017" y="774" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_conf_di" bpmnElement="g_conf" isMarkerVisible="true"><dc:Bounds x="1205" y="785" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1170" y="766" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="consigner_di" bpmnElement="consigner"><dc:Bounds x="1321" y="774" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_conn_di" bpmnElement="g_conn" isMarkerVisible="true"><dc:Bounds x="1509" y="785" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1474" y="766" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="m3_di" bpmnElement="m3" isMarkerVisible="true"><dc:Bounds x="1661" y="785" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="haute_di" bpmnElement="haute"><dc:Bounds x="1777" y="774" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="mdp_di" bpmnElement="mdp"><dc:Bounds x="1929" y="774" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin1_di" bpmnElement="fin1"><dc:Bounds x="2124" y="792" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="2082" y="833" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_essai_di" bpmnElement="g_essai" isMarkerVisible="true"><dc:Bounds x="1205" y="905" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1170" y="960" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="alerter_di" bpmnElement="alerter"><dc:Bounds x="1321" y="894" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin2_di" bpmnElement="fin2"><dc:Bounds x="1364" y="1032" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1322" y="1073" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="clore_di" bpmnElement="clore"><dc:Bounds x="1625" y="894" width="122" height="72"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin3_di" bpmnElement="fin3"><dc:Bounds x="1820" y="912" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1778" y="953" width="120" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A0_di" bpmnElement="A0"><dc:Bounds x="250" y="188" width="136" height="44"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="L0_di" bpmnElement="L0"><di:waypoint x="318" y="294"/><di:waypoint x="318" y="232"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="A1_di" bpmnElement="A1"><dc:Bounds x="554" y="188" width="136" height="44"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="L1_di" bpmnElement="L1"><di:waypoint x="622" y="305"/><di:waypoint x="622" y="232"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="A2_di" bpmnElement="A2"><dc:Bounds x="858" y="188" width="136" height="44"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="L2_di" bpmnElement="L2"><di:waypoint x="1078" y="305"/><di:waypoint x="984" y="232"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="A3_di" bpmnElement="A3"><dc:Bounds x="1466" y="188" width="136" height="44"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="L3_di" bpmnElement="L3"><di:waypoint x="1382" y="305"/><di:waypoint x="1476" y="232"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="A4_di" bpmnElement="A4"><dc:Bounds x="1770" y="188" width="136" height="44"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="L4_di" bpmnElement="L4"><di:waypoint x="1838" y="305"/><di:waypoint x="1838" y="232"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="A5_di" bpmnElement="A5"><dc:Bounds x="706" y="680" width="136" height="44"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="L5_di" bpmnElement="L5"><di:waypoint x="774" y="785"/><di:waypoint x="774" y="724"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M0_di" bpmnElement="M0"><di:waypoint x="166" y="100"/><di:waypoint x="166" y="312"/><bpmndi:BPMNLabel><dc:Bounds x="173" y="114" width="126" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M1_di" bpmnElement="M1"><di:waypoint x="622" y="846"/><di:waypoint x="622" y="1170"/><bpmndi:BPMNLabel><dc:Bounds x="629" y="1148" width="132" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

@@ -1,0 +1,22 @@
+<!-- Règles du projet, scénario 3. Les clés viennent de deploy/victime/soar-audit.rules. -->
+<group name="soar,audit,">
+  <rule id="100300" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^soar-shadow$</field>
+    <!-- sudo, useradd ou sshd lisent aussi ce fichier, normalement. -->
+    <field name="audit.exe" type="pcre2">^/usr/bin/(cat|cp)$</field>
+    <description>Lecture de /etc/shadow, les empreintes des mots de passe</description>
+    <mitre><id>T1003.008</id></mitre>
+  </rule>
+  <rule id="100310" level="0">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^soar-transfert$</field>
+    <description>Commande curl lancée</description>
+  </rule>
+  <rule id="100311" level="10">
+    <if_sid>100310</if_sid>
+    <regex type="pcre2">a\d+="(--data-binary|--data|-d|-F|--form|-T|--upload-file)"</regex>
+    <description>Envoi de fichier vers l'extérieur avec curl</description>
+    <mitre><id>T1048.003</id></mitre>
+  </rule>
+</group>

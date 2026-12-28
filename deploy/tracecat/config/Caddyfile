@@ -1,0 +1,12 @@
+:8080 {
+	# Liens signés vers le stockage : la signature porte sur l'adresse interne.
+	handle_path /s3/* {
+		reverse_proxy http://minio:9000 {
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle_path /api* {
+		reverse_proxy http://api:8000
+	}
+	reverse_proxy http://ui:3000
+}
