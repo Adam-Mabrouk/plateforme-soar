@@ -47,6 +47,12 @@ Les règles 100300 à 100311 sont propres au projet : `deploy/wazuh/config/rules
 | Scénario 3, `attaque`, refus ou sans réponse | Non | Joué seulement sur une machine de test, avec des événements auditd simulés |
 | Scénario 3, `legitime` | Oui, 28 décembre 2026 | Avis « benin », dossier n° 11 à relire, compte utilisable |
 
+## Installation depuis une copie propre
+
+Le 28 décembre 2026, tous les services ont été installés à partir d'un clone du dépôt, sans donnée antérieure, sur une machine de test où des conteneurs remplacent les trois VM. Les scénarios 1 (`echec`) et 3 (`attaque`, accord) y ont donné le résultat attendu. Le scénario 2 a été joué sans clé d'API : il a donné une alerte à revoir. Les événements auditd du scénario 3 étaient simulés.
+
+La création des trois VM par `creer-vm.ps1` n'a pas été rejouée depuis ce clone.
+
 ## Rejouer et contrôler
 
 1. Lance l'action du scénario, décrite dans le [README](../README.md).

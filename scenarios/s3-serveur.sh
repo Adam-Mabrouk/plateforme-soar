@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Scénario 3, dans la VM attaquant : reçoit le fichier envoyé, pendant 3 minutes. Le contenu est jeté.
 set -euo pipefail
+# Un serveur d'un scénario précédent peut encore occuper le port : il répondrait à la place de celui-ci.
+pkill -u "$(id -un)" -f '^timeout 180 python3' && sleep 1 || true
 timeout 180 python3 - <<'PY' || true
 import http.server
 

@@ -84,6 +84,8 @@ La victime télécharge un fichier depuis l'attaquant. Le scénario suppose que 
 | `malveillant` | Fichier de test EICAR, inoffensif, et tâche cron qui le relancerait | Règle 554, dossier TheHive en gravité haute, demande d'accord |
 | `benin` | Fichier texte | Règle 554, alerte à revoir dans TheHive, aucune action |
 
+Sans clé OTX ni VirusTotal, aucun verdict n'est possible : `malveillant` donne alors aussi une alerte à revoir, sans demande d'accord.
+
 Pour `malveillant`, la commande attend une décision. Ouvre le dossier dans TheHive, tâche « Décider de la quarantaine », puis le formulaire :
 
 - **Accord :** les fichiers vont dans `/var/ossec/quarantaine` sur la victime. Wazuh constate leur disparition (règle 553) et le dossier est clos.
