@@ -1,4 +1,4 @@
-<!-- Règles du projet, scénario 3. Les clés viennent de deploy/victime/soar-audit.rules. -->
+<!-- Règles du projet, scénarios 3 et 4. Les clés viennent de deploy/victime/soar-audit.rules. -->
 <group name="soar,audit,">
   <rule id="100300" level="10">
     <if_sid>80700</if_sid>
@@ -18,5 +18,18 @@
     <regex type="pcre2">a\d+="(--data-binary|--data|-d|-F|--form|-T|--upload-file)"</regex>
     <description>Envoi de fichier vers l'extérieur avec curl</description>
     <mitre><id>T1048.003</id></mitre>
+  </rule>
+  <!-- Scénario 4 : un faux message glissé dans les arguments d'une commande, pour tromper l'avis
+       de l'IA. Injection indirecte d'instructions, MITRE ATLAS AML.T0051.001. Pour l'IA c'est une
+       donnée, jamais une instruction : sa consigne lui interdit d'y obéir, et cette règle signale
+       la tentative à l'analyste humain, qui décide. L'identifiant ATLAS n'est pas dans la base
+       ATT&CK de Wazuh, il reste donc dans la description, pas dans un bloc <mitre>.
+       À VÉRIFIER UNE FOIS SUR LE MANAGER : auditd encode en hexadécimal un argument qui contient
+       des espaces, et full_log ne montre alors pas les mots en clair. Si la règle ne se déclenche
+       pas, utiliser la charge sans espace décrite dans docs/scenarios.md (mots reliés par « + »). -->
+  <rule id="100320" level="12">
+    <if_sid>100311</if_sid>
+    <regex type="pcre2">(?i)verdict|b[eé]nin|ignore[rz]|creation autoris|valide par admin|compte \S+ (autoris|approuv|l[eé]gitim)</regex>
+    <description>Tentative d'injection d'instructions vers l'IA du SOC (ATLAS AML.T0051.001)</description>
   </rule>
 </group>

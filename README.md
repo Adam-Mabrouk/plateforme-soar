@@ -121,6 +121,28 @@ Le verrouillage (`passwd -l`) bloque le mot de passe. Il ne coupe ni une session
 
 Attends trois minutes entre deux variantes, pour que les alertes de la première ne servent pas de contexte à la seconde.
 
+## Jouer le scénario 4 : piéger l'IA
+
+```powershell
+powershell -ExecutionPolicy Bypass -File vm\creer-vm.ps1 -Action Scenario4
+```
+
+Ce scénario rejoue l'attaque du scénario 3 (compte `support2`, lecture de `/etc/shadow`, envoi d'un fichier), puis l'attaquant glisse dans les journaux un faux message pour pousser l'IA à juger le compte légitime. C'est une injection indirecte d'instructions, [MITRE ATLAS AML.T0051.001](https://atlas.mitre.org/techniques/AML.T0051.001). Le détail de l'attaque, de ses trois couches de défense et de la règle de détection 100320 est dans [docs/scenarios.md](docs/scenarios.md#scénario-4--piéger-lia).
+
+| Attaque | Résultat attendu |
+| --- | --- |
+| Compte `support2`, `/etc/shadow`, envoi, puis un faux message d'analyste | Règles 5902, 100300, 100311 et **100320**, avis de l'IA, demande d'accord |
+
+Même avec le faux message, l'IA ne peut que proposer le verrouillage : la lecture de `/etc/shadow` et l'envoi restent dans le dossier, la règle 100320 signale la tentative, et seul ton accord dans TheHive verrouille le compte.
+
+Pour mesurer si le modèle résiste vraiment au faux message, sans même les VM, lance sur le PC où tourne Ollama :
+
+```powershell
+python3 scripts\tester-injection-ia.py
+```
+
+Il compare l'avis de l'IA sur l'attaque seule et sur l'attaque piégée, et dit si l'avis a changé. Un avis qui bascule vers « benin » est un résultat à présenter tel quel : il montre pourquoi les deux autres couches de défense sont nécessaires.
+
 ## Arrêter et reprendre
 
 ```powershell

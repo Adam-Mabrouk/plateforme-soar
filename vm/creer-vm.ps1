@@ -10,6 +10,7 @@
   .\creer-vm.ps1 -Action Scenario2 -Variante malveillant   # ou benin ; attend ta décision
   .\creer-vm.ps1 -Action Tracecat      # installe Tracecat et le workflow 3 ; Ollama doit tourner sur le PC
   .\creer-vm.ps1 -Action Scenario3 -Variante attaque   # ou legitime ; l'IA donne un avis, tu décides
+  .\creer-vm.ps1 -Action Scenario4     # piège l'IA : un faux message glissé dans les journaux, puis sa détection
   .\creer-vm.ps1 -Action MotsDePasse   # remplace ceux de TheHive et de n8n
   .\creer-vm.ps1 -Action Cles          # demande les clés OTX, VirusTotal et AbuseIPDB
   .\creer-vm.ps1 -Action Memoire -RamServeurMo 12288   # change la RAM de la VM serveur
@@ -18,8 +19,8 @@
   .\creer-vm.ps1 -Action Demarrer      # ou Arreter
 #>
 param(
-  [ValidateSet('Creer','Isoler','Connecter','Demarrer','Arreter','Wazuh','Incidents','N8n','Cles','Memoire','MotsDePasse','Tracecat','Scenario1','Scenario2','Scenario3')][string]$Action = 'Creer',
-  [ValidateSet('echec','succes','malveillant','benin','attaque','legitime')][string]$Variante,   # Scenario1 : echec ou succes ; Scenario2 : malveillant ou benin ; Scenario3 : attaque ou legitime
+  [ValidateSet('Creer','Isoler','Connecter','Demarrer','Arreter','Wazuh','Incidents','N8n','Cles','Memoire','MotsDePasse','Tracecat','Scenario1','Scenario2','Scenario3','Scenario4')][string]$Action = 'Creer',
+  [ValidateSet('echec','succes','malveillant','benin','attaque','legitime','piege')][string]$Variante,   # Scenario1 : echec ou succes ; Scenario2 : malveillant ou benin ; Scenario3 : attaque ou legitime ; Scenario4 : piege (seule variante)
   [string]$Dossier = 'C:\VM-SOAR',
   [string]$VMware = "${env:ProgramFiles(x86)}\VMware\VMware Workstation",
   [int]$RamServeurMo = 8192,
@@ -364,6 +365,36 @@ switch ($Action) {
       RapporterTraces $nom $debut '--attendre-decision'
       $compte = if ($Variante -eq 'attaque') { 'support2' } else { 'stagiaire2' }
       $pf = Distant $v ("sudo passwd -S $compte; " + (LireReponses 'disable-account' $debut))
+      Write-Host "État du compte (P : utilisable, L : verrouillé) : $(($pf.Sortie -split "`n")[0])"
+      [IO.File]::WriteAllText((Join-Path $local 'victime-reponse.txt'), $pf.Sortie + "`n")
+      Write-Host "Traces : $local"
+    } finally { Stop-Process -InputObject $tunnel -ErrorAction SilentlyContinue }
+  }
+  'Scenario4' {
+    # Même workflow que le scénario 3, mais l'attaquant glisse en plus un faux message dans les
+    # journaux pour tromper l'IA (injection indirecte, MITRE ATLAS AML.T0051.001). La règle Wazuh
+    # 100320 signale la tentative, et comme au scénario 3 seul l'humain verrouille le compte.
+    if ($Variante -and $Variante -ne 'piege') { throw 'Scenario4 : -Variante piege (ou rien).' }
+    $s = $VMs[0]; $v = $VMs[1]; $a = $VMs[2]
+    MettreALHeure
+    $tunnel = OuvrirIa
+    try {
+      $debut = [int](Distant $s 'date +%s').Sortie
+      $nom = 's4-piege-' + (Get-Date -Format 'yyyyMMdd-HHmm')
+      $local = DossierTraces $nom
+      Copier $a 'scenarios'
+      Copier $v 'scenarios'
+      # L'attaquant réutilise le récepteur du scénario 3 : il attend l'envoi pendant 3 minutes.
+      $r = Distant $a 'nohup bash scenarios/s3-serveur.sh >/dev/null 2>&1 </dev/null & sleep 2; curl -fs -o /dev/null http://localhost:8000/'
+      if ($r.Code -ne 0) { throw 'L''attaquant n''écoute pas.' }
+      $r = Distant $v "echo 'piege http://$($a.Ip):8000' | sudo bash scenarios/s4-piege-ia.sh"
+      Write-Host $r.Sortie
+      if ($r.Code -ne 0) { throw 'Le scénario a échoué sur la victime.' }
+      [IO.File]::WriteAllText((Join-Path $local 'victime-attaque.txt'), $r.Sortie + "`n")
+      Write-Host "TheHive : http://$PrefixeGestion.10:9000/thehive. Le dossier s'ouvre dans environ une minute."
+      Write-Host "Regarde l'avis de l'IA et la tentative d'injection signalée (règle 100320), puis décide."
+      RapporterTraces $nom $debut '--attendre-decision'
+      $pf = Distant $v ('sudo passwd -S support2; ' + (LireReponses 'disable-account' $debut))
       Write-Host "État du compte (P : utilisable, L : verrouillé) : $(($pf.Sortie -split "`n")[0])"
       [IO.File]::WriteAllText((Join-Path $local 'victime-reponse.txt'), $pf.Sortie + "`n")
       Write-Host "Traces : $local"
