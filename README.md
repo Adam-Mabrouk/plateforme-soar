@@ -10,6 +10,7 @@ Mini-projet SOAR 2026-2027 : détection, enrichissement, orchestration, réponse
 | --- | --- |
 | [Workflows et patrons](docs/workflows.md) | Diagrammes BPMN 2.0, patrons identifiés et justifiés, rôle de l'IA |
 | [Scénarios et validation](docs/scenarios.md) | Techniques MITRE ATT&CK, procédure de contrôle, ce qui a été joué ou non |
+| [Temps de réponse](docs/temps-de-reponse.md) | Délais de détection et de réponse, calculés sur les neuf essais |
 | [Installation sur les hôtes](docs/installation-hotes.md) | Ce qui s'installe hors de Docker |
 
 ## Les machines

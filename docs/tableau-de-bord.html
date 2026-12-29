@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Temps de réponse SOAR</title>
+<style>
+:root{color-scheme:light dark;--fond:light-dark(#fff,#191919);--encre:light-dark(#191919,#efefef);--gris:light-dark(#666,#9c9c9c);--trait:light-dark(#e3e3e3,#383838);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 Arial,Helvetica,sans-serif}
+main{max-width:1080px;margin:auto;padding:32px 16px 56px}h1{font-size:32px;line-height:1.15;margin:0 0 8px}h2{font-size:21px;margin:44px 0 6px}p{max-width:70ch;margin:0 0 12px}
+.cles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:24px;margin:28px 0 0;padding:20px 0;border-block:1px solid var(--trait)}.cles b{display:block;font-size:30px;line-height:1.2}.cles span{color:var(--gris);font-size:14px}
+.large{overflow-x:auto}svg{display:block;width:100%;min-width:640px;max-width:900px}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--trait);text-align:right;font-variant-numeric:tabular-nums}th:first-child{text-align:left}tbody th{font-weight:400}thead th{vertical-align:bottom;color:var(--gris)}li{margin:6px 0;max-width:75ch}
+</style></head><body><main>
+<h1>Du blocage automatique à l'accord humain : combien de temps ?</h1>
+<p>9 essais réels du laboratoire, 4 avec une réponse exécutée. Un seul essai par cas, donc pas de moyenne.</p>
+<div class="cles">
+<div><b>8,8 à 10,0 s</b><span>de l'alerte au blocage de l'IP, sans humain (scénario 1)</span></div>
+<div><b>46,5 à 76,9 s</b><span>de temps machine quand il faut un accord (scénarios 2 et 3)</span></div>
+<div><b>7,1 à 13,0 s</b><span>entre l'accord et la preuve de l'action</span></div>
+<div><b>8,0 s</b><span>entre l'alerte de connexion réussie et le blocage (mot de passe trouvé)</span></div>
+</div>
+<h2>De l'alerte à la preuve de la réponse, temps machine</h2>
+<p>L'attente de l'analyste est retirée : 6 min 47 s et 3 min 57 s. Elle dépend de la personne, pas de la plateforme.</p>
+<div class="large"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 210" class="graphe" role="img" aria-label="Temps machine de l&#x27;alerte à la preuve de la réponse">
+<style>.graphe{font:13px Arial,Helvetica,sans-serif}.graphe text{fill:var(--encre,#191919)}.graphe .axe{fill:var(--gris,#666);font-size:12px}.graphe line{stroke:var(--trait,#e3e3e3)}.graphe .a{fill:var(--a,#257de0)}.graphe .b{fill:var(--b,#f47230)}.fond{fill:var(--fond,#fff)}</style>
+<rect class="fond" width="800" height="210"/>
+<rect class="a" x="270" y="8" width="12" height="12" rx="3"/><text x="288" y="18">Alerte → demande d&#x27;accord ou blocage</text>
+<rect class="b" x="562" y="8" width="12" height="12" rx="3"/><text x="580" y="18">Accord → preuve</text>
+<line x1="270.0" x2="270.0" y1="38" y2="180"/><text class="axe" x="270.0" y="198" text-anchor="middle">0 s</text>
+<line x1="364.0" x2="364.0" y1="38" y2="180"/><text class="axe" x="364.0" y="198" text-anchor="middle">20 s</text>
+<line x1="458.0" x2="458.0" y1="38" y2="180"/><text class="axe" x="458.0" y="198" text-anchor="middle">40 s</text>
+<line x1="552.0" x2="552.0" y1="38" y2="180"/><text class="axe" x="552.0" y="198" text-anchor="middle">60 s</text>
+<line x1="646.0" x2="646.0" y1="38" y2="180"/><text class="axe" x="646.0" y="198" text-anchor="middle">80 s</text>
+<line x1="740.0" x2="740.0" y1="38" y2="180"/><text class="axe" x="740.0" y="198" text-anchor="middle">100 s</text>
+<text x="258" y="65" text-anchor="end">S1, force brute sans succès</text>
+<path class="a" d="M270.0 51H307.5q4 0 4 4V67q0 4 -4 4H270.0z"><title>S1, force brute sans succès – Alerte → demande d&#x27;accord ou blocage : 8,8 s</title></path>
+<text x="319.5" y="65">8,8 s</text>
+<text x="258" y="99" text-anchor="end">S1, mot de passe trouvé</text>
+<path class="a" d="M270.0 85H313.1q4 0 4 4V101q0 4 -4 4H270.0z"><title>S1, mot de passe trouvé – Alerte → demande d&#x27;accord ou blocage : 10,0 s</title></path>
+<text x="325.1" y="99">10,0 s</text>
+<text x="258" y="133" text-anchor="end">S2, fichier malveillant, accord</text>
+<path class="a" d="M270.0 119H453.2q0 0 0 0V139q0 0 0 0H270.0z"><title>S2, fichier malveillant, accord – Alerte → demande d&#x27;accord ou blocage : 39,4 s</title></path>
+<path class="b" d="M455.2 119H484.5q4 0 4 4V135q0 4 -4 4H455.2z"><title>S2, fichier malveillant, accord – Accord → preuve : 7,1 s</title></path>
+<text x="496.5" y="133">46,5 s</text>
+<text x="258" y="167" text-anchor="end">S3, compte suspect, accord</text>
+<path class="a" d="M270.0 153H568.4q0 0 0 0V173q0 0 0 0H270.0z"><title>S3, compte suspect, accord – Alerte → demande d&#x27;accord ou blocage : 63,9 s</title></path>
+<path class="b" d="M570.4 153H627.6q4 0 4 4V169q0 4 -4 4H570.4z"><title>S3, compte suspect, accord – Accord → preuve : 13,0 s</title></path>
+<text x="639.6" y="167">76,9 s</text>
+</svg>
+</div>
+<h2>De l'alerte au dossier TheHive</h2>
+<p>Les workflows 2 et 3 attendent exprès 20 et 45 secondes, pour réunir les alertes liées avant l'analyse.</p>
+<div class="large"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" class="graphe" role="img" aria-label="Temps de l&#x27;alerte au dossier TheHive">
+<style>.graphe{font:13px Arial,Helvetica,sans-serif}.graphe text{fill:var(--encre,#191919)}.graphe .axe{fill:var(--gris,#666);font-size:12px}.graphe line{stroke:var(--trait,#e3e3e3)}.graphe .a{fill:var(--a,#257de0)}.graphe .b{fill:var(--b,#f47230)}.fond{fill:var(--fond,#fff)}</style>
+<rect class="fond" width="800" height="380"/>
+<rect class="a" x="270" y="8" width="12" height="12" rx="3"/><text x="288" y="18">Travail du workflow</text>
+<rect class="b" x="443" y="8" width="12" height="12" rx="3"/><text x="461" y="18">Attente voulue</text>
+<line x1="270.0" x2="270.0" y1="38" y2="350"/><text class="axe" x="270.0" y="368" text-anchor="middle">0 s</text>
+<line x1="364.0" x2="364.0" y1="38" y2="350"/><text class="axe" x="364.0" y="368" text-anchor="middle">20 s</text>
+<line x1="458.0" x2="458.0" y1="38" y2="350"/><text class="axe" x="458.0" y="368" text-anchor="middle">40 s</text>
+<line x1="552.0" x2="552.0" y1="38" y2="350"/><text class="axe" x="552.0" y="368" text-anchor="middle">60 s</text>
+<line x1="646.0" x2="646.0" y1="38" y2="350"/><text class="axe" x="646.0" y="368" text-anchor="middle">80 s</text>
+<line x1="740.0" x2="740.0" y1="38" y2="350"/><text class="axe" x="740.0" y="368" text-anchor="middle">100 s</text>
+<text x="258" y="65" text-anchor="end">S1, force brute sans succès</text>
+<path class="a" d="M270.0 51H272.0q4 0 4 4V67q0 4 -4 4H270.0z"><title>S1, force brute sans succès – Travail du workflow : 1,3 s</title></path>
+<text x="284.0" y="65">1,3 s</text>
+<text x="258" y="99" text-anchor="end">S1, mot de passe trouvé</text>
+<path class="a" d="M270.0 85H273.9q4 0 4 4V101q0 4 -4 4H270.0z"><title>S1, mot de passe trouvé – Travail du workflow : 1,7 s</title></path>
+<text x="285.9" y="99">1,7 s</text>
+<text x="258" y="133" text-anchor="end">S2, fichier malveillant, accord</text>
+<path class="a" d="M270.0 119H350.8q0 0 0 0V139q0 0 0 0H270.0z"><title>S2, fichier malveillant, accord – Travail du workflow : 17,6 s</title></path>
+<path class="b" d="M352.8 119H442.8q4 0 4 4V135q0 4 -4 4H352.8z"><title>S2, fichier malveillant, accord – Attente voulue : 20,0 s</title></path>
+<text x="454.8" y="133">37,6 s</text>
+<text x="258" y="167" text-anchor="end">S2, fichier sans signalement</text>
+<path class="a" d="M270.0 153H318.6q0 0 0 0V173q0 0 0 0H270.0z"><title>S2, fichier sans signalement – Travail du workflow : 10,8 s</title></path>
+<path class="b" d="M320.6 153H410.6q4 0 4 4V169q0 4 -4 4H320.6z"><title>S2, fichier sans signalement – Attente voulue : 20,0 s</title></path>
+<text x="422.6" y="167">30,8 s</text>
+<text x="258" y="201" text-anchor="end">S2, fichier malveillant, sans réponse</text>
+<path class="a" d="M270.0 187H337.4q0 0 0 0V207q0 0 0 0H270.0z"><title>S2, fichier malveillant, sans réponse – Travail du workflow : 14,8 s</title></path>
+<path class="b" d="M339.4 187H429.4q4 0 4 4V203q0 4 -4 4H339.4z"><title>S2, fichier malveillant, sans réponse – Attente voulue : 20,0 s</title></path>
+<text x="441.4" y="201">34,8 s</text>
+<text x="258" y="235" text-anchor="end">S2, fichier malveillant, refus</text>
+<path class="a" d="M270.0 221H343.9q0 0 0 0V241q0 0 0 0H270.0z"><title>S2, fichier malveillant, refus – Travail du workflow : 16,2 s</title></path>
+<path class="b" d="M345.9 221H435.9q4 0 4 4V237q0 4 -4 4H345.9z"><title>S2, fichier malveillant, refus – Attente voulue : 20,0 s</title></path>
+<text x="447.9" y="235">36,2 s</text>
+<text x="258" y="269" text-anchor="end">S3, compte suspect, IA en panne</text>
+<path class="a" d="M270.0 255H330.2q0 0 0 0V275q0 0 0 0H270.0z"><title>S3, compte suspect, IA en panne – Travail du workflow : 13,2 s</title></path>
+<path class="b" d="M332.2 255H539.9q4 0 4 4V271q0 4 -4 4H332.2z"><title>S3, compte suspect, IA en panne – Attente voulue : 45,0 s</title></path>
+<text x="551.9" y="269">58,3 s</text>
+<text x="258" y="303" text-anchor="end">S3, compte suspect, accord</text>
+<path class="a" d="M270.0 289H340.7q0 0 0 0V309q0 0 0 0H270.0z"><title>S3, compte suspect, accord – Travail du workflow : 15,5 s</title></path>
+<path class="b" d="M342.7 289H550.3q4 0 4 4V305q0 4 -4 4H342.7z"><title>S3, compte suspect, accord – Attente voulue : 45,0 s</title></path>
+<text x="562.3" y="303">60,5 s</text>
+<text x="258" y="337" text-anchor="end">S3, administration ordinaire</text>
+<path class="a" d="M270.0 323H344.2q0 0 0 0V343q0 0 0 0H270.0z"><title>S3, administration ordinaire – Travail du workflow : 16,2 s</title></path>
+<path class="b" d="M346.2 323H553.9q4 0 4 4V339q0 4 -4 4H346.2z"><title>S3, administration ordinaire – Attente voulue : 45,0 s</title></path>
+<text x="565.9" y="337">61,3 s</text>
+</svg>
+</div>
+<h2>Tous les délais</h2>
+<div class="large"><table><thead><tr><th>Essai</th><th>Détection</th><th>Alerte → dossier</th><th>dont attente voulue</th><th>Attente de l&#x27;analyste</th><th>Alerte → preuve</th><th>dont temps machine</th></tr></thead><tbody><tr><th scope="row">S1, force brute sans succès</th><td>6,7 s</td><td>1,3 s</td><td>–</td><td>–</td><td>8,8 s</td><td>8,8 s</td></tr><tr><th scope="row">S1, mot de passe trouvé</th><td>6,0 s</td><td>1,7 s</td><td>–</td><td>–</td><td>10,0 s</td><td>10,0 s</td></tr><tr><th scope="row">S2, fichier malveillant, accord</th><td>–</td><td>37,6 s</td><td>20,0 s</td><td>6 min 47 s</td><td>7 min 34 s</td><td>46,5 s</td></tr><tr><th scope="row">S2, fichier sans signalement</th><td>–</td><td>30,8 s</td><td>20,0 s</td><td>–</td><td>–</td><td>–</td></tr><tr><th scope="row">S2, fichier malveillant, sans réponse</th><td>–</td><td>34,8 s</td><td>20,0 s</td><td>30 min 01 s</td><td>–</td><td>–</td></tr><tr><th scope="row">S2, fichier malveillant, refus</th><td>–</td><td>36,2 s</td><td>20,0 s</td><td>2 min 58 s</td><td>–</td><td>–</td></tr><tr><th scope="row">S3, compte suspect, IA en panne</th><td>–</td><td>58,3 s</td><td>45,0 s</td><td>–</td><td>–</td><td>–</td></tr><tr><th scope="row">S3, compte suspect, accord</th><td>–</td><td>60,5 s</td><td>45,0 s</td><td>3 min 57 s</td><td>5 min 14 s</td><td>76,9 s</td></tr><tr><th scope="row">S3, administration ordinaire</th><td>–</td><td>61,3 s</td><td>45,0 s</td><td>–</td><td>–</td><td>–</td></tr></tbody></table></div>
+<h2>Ce qui n'est pas mesuré, et pourquoi</h2>
+<ul><li><b>Détection des scénarios 2 et 3.</b> L'action est datée par la victime et l'alerte par le serveur. Leurs horloges peuvent différer de 3 secondes, et le délai cherché est du même ordre.</li>
+<li><b>Détection du scénario 1.</b> Elle part du premier échec SSH vu par Wazuh, pas du lancement de l'attaque. Elle dépend aussi de la vitesse de l'attaquant : la règle 5763 attend plusieurs échecs.</li><li><b>S2, fichier sans signalement.</b> Aucune action proposée : l&#x27;analyste relit.</li><li><b>S2, fichier malveillant, sans réponse.</b> Personne n&#x27;a répondu en 30 minutes : aucune action lancée.</li><li><b>S2, fichier malveillant, refus.</b> Refus de l&#x27;analyste : aucune action lancée.</li><li><b>S3, compte suspect, IA en panne.</b> Aucune action proposée : l&#x27;analyste relit.</li><li><b>S3, administration ordinaire.</b> Aucune action proposée : l&#x27;analyste relit.</li></ul>
+</main></body></html>

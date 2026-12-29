@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 210" class="graphe" role="img" aria-label="Temps machine de l&#x27;alerte à la preuve de la réponse">
+<style>.graphe{font:13px Arial,Helvetica,sans-serif}.graphe text{fill:var(--encre,#191919)}.graphe .axe{fill:var(--gris,#666);font-size:12px}.graphe line{stroke:var(--trait,#e3e3e3)}.graphe .a{fill:var(--a,#257de0)}.graphe .b{fill:var(--b,#f47230)}.fond{fill:var(--fond,#fff)}</style>
+<rect class="fond" width="800" height="210"/>
+<rect class="a" x="270" y="8" width="12" height="12" rx="3"/><text x="288" y="18">Alerte → demande d&#x27;accord ou blocage</text>
+<rect class="b" x="562" y="8" width="12" height="12" rx="3"/><text x="580" y="18">Accord → preuve</text>
+<line x1="270.0" x2="270.0" y1="38" y2="180"/><text class="axe" x="270.0" y="198" text-anchor="middle">0 s</text>
+<line x1="364.0" x2="364.0" y1="38" y2="180"/><text class="axe" x="364.0" y="198" text-anchor="middle">20 s</text>
+<line x1="458.0" x2="458.0" y1="38" y2="180"/><text class="axe" x="458.0" y="198" text-anchor="middle">40 s</text>
+<line x1="552.0" x2="552.0" y1="38" y2="180"/><text class="axe" x="552.0" y="198" text-anchor="middle">60 s</text>
+<line x1="646.0" x2="646.0" y1="38" y2="180"/><text class="axe" x="646.0" y="198" text-anchor="middle">80 s</text>
+<line x1="740.0" x2="740.0" y1="38" y2="180"/><text class="axe" x="740.0" y="198" text-anchor="middle">100 s</text>
+<text x="258" y="65" text-anchor="end">S1, force brute sans succès</text>
+<path class="a" d="M270.0 51H307.5q4 0 4 4V67q0 4 -4 4H270.0z"><title>S1, force brute sans succès – Alerte → demande d&#x27;accord ou blocage : 8,8 s</title></path>
+<text x="319.5" y="65">8,8 s</text>
+<text x="258" y="99" text-anchor="end">S1, mot de passe trouvé</text>
+<path class="a" d="M270.0 85H313.1q4 0 4 4V101q0 4 -4 4H270.0z"><title>S1, mot de passe trouvé – Alerte → demande d&#x27;accord ou blocage : 10,0 s</title></path>
+<text x="325.1" y="99">10,0 s</text>
+<text x="258" y="133" text-anchor="end">S2, fichier malveillant, accord</text>
+<path class="a" d="M270.0 119H453.2q0 0 0 0V139q0 0 0 0H270.0z"><title>S2, fichier malveillant, accord – Alerte → demande d&#x27;accord ou blocage : 39,4 s</title></path>
+<path class="b" d="M455.2 119H484.5q4 0 4 4V135q0 4 -4 4H455.2z"><title>S2, fichier malveillant, accord – Accord → preuve : 7,1 s</title></path>
+<text x="496.5" y="133">46,5 s</text>
+<text x="258" y="167" text-anchor="end">S3, compte suspect, accord</text>
+<path class="a" d="M270.0 153H568.4q0 0 0 0V173q0 0 0 0H270.0z"><title>S3, compte suspect, accord – Alerte → demande d&#x27;accord ou blocage : 63,9 s</title></path>
+<path class="b" d="M570.4 153H627.6q4 0 4 4V169q0 4 -4 4H570.4z"><title>S3, compte suspect, accord – Accord → preuve : 13,0 s</title></path>
+<text x="639.6" y="167">76,9 s</text>
+</svg>

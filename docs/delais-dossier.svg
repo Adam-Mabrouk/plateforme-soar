@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" class="graphe" role="img" aria-label="Temps de l&#x27;alerte au dossier TheHive">
+<style>.graphe{font:13px Arial,Helvetica,sans-serif}.graphe text{fill:var(--encre,#191919)}.graphe .axe{fill:var(--gris,#666);font-size:12px}.graphe line{stroke:var(--trait,#e3e3e3)}.graphe .a{fill:var(--a,#257de0)}.graphe .b{fill:var(--b,#f47230)}.fond{fill:var(--fond,#fff)}</style>
+<rect class="fond" width="800" height="380"/>
+<rect class="a" x="270" y="8" width="12" height="12" rx="3"/><text x="288" y="18">Travail du workflow</text>
+<rect class="b" x="443" y="8" width="12" height="12" rx="3"/><text x="461" y="18">Attente voulue</text>
+<line x1="270.0" x2="270.0" y1="38" y2="350"/><text class="axe" x="270.0" y="368" text-anchor="middle">0 s</text>
+<line x1="364.0" x2="364.0" y1="38" y2="350"/><text class="axe" x="364.0" y="368" text-anchor="middle">20 s</text>
+<line x1="458.0" x2="458.0" y1="38" y2="350"/><text class="axe" x="458.0" y="368" text-anchor="middle">40 s</text>
+<line x1="552.0" x2="552.0" y1="38" y2="350"/><text class="axe" x="552.0" y="368" text-anchor="middle">60 s</text>
+<line x1="646.0" x2="646.0" y1="38" y2="350"/><text class="axe" x="646.0" y="368" text-anchor="middle">80 s</text>
+<line x1="740.0" x2="740.0" y1="38" y2="350"/><text class="axe" x="740.0" y="368" text-anchor="middle">100 s</text>
+<text x="258" y="65" text-anchor="end">S1, force brute sans succès</text>
+<path class="a" d="M270.0 51H272.0q4 0 4 4V67q0 4 -4 4H270.0z"><title>S1, force brute sans succès – Travail du workflow : 1,3 s</title></path>
+<text x="284.0" y="65">1,3 s</text>
+<text x="258" y="99" text-anchor="end">S1, mot de passe trouvé</text>
+<path class="a" d="M270.0 85H273.9q4 0 4 4V101q0 4 -4 4H270.0z"><title>S1, mot de passe trouvé – Travail du workflow : 1,7 s</title></path>
+<text x="285.9" y="99">1,7 s</text>
+<text x="258" y="133" text-anchor="end">S2, fichier malveillant, accord</text>
+<path class="a" d="M270.0 119H350.8q0 0 0 0V139q0 0 0 0H270.0z"><title>S2, fichier malveillant, accord – Travail du workflow : 17,6 s</title></path>
+<path class="b" d="M352.8 119H442.8q4 0 4 4V135q0 4 -4 4H352.8z"><title>S2, fichier malveillant, accord – Attente voulue : 20,0 s</title></path>
+<text x="454.8" y="133">37,6 s</text>
+<text x="258" y="167" text-anchor="end">S2, fichier sans signalement</text>
+<path class="a" d="M270.0 153H318.6q0 0 0 0V173q0 0 0 0H270.0z"><title>S2, fichier sans signalement – Travail du workflow : 10,8 s</title></path>
+<path class="b" d="M320.6 153H410.6q4 0 4 4V169q0 4 -4 4H320.6z"><title>S2, fichier sans signalement – Attente voulue : 20,0 s</title></path>
+<text x="422.6" y="167">30,8 s</text>
+<text x="258" y="201" text-anchor="end">S2, fichier malveillant, sans réponse</text>
+<path class="a" d="M270.0 187H337.4q0 0 0 0V207q0 0 0 0H270.0z"><title>S2, fichier malveillant, sans réponse – Travail du workflow : 14,8 s</title></path>
+<path class="b" d="M339.4 187H429.4q4 0 4 4V203q0 4 -4 4H339.4z"><title>S2, fichier malveillant, sans réponse – Attente voulue : 20,0 s</title></path>
+<text x="441.4" y="201">34,8 s</text>
+<text x="258" y="235" text-anchor="end">S2, fichier malveillant, refus</text>
+<path class="a" d="M270.0 221H343.9q0 0 0 0V241q0 0 0 0H270.0z"><title>S2, fichier malveillant, refus – Travail du workflow : 16,2 s</title></path>
+<path class="b" d="M345.9 221H435.9q4 0 4 4V237q0 4 -4 4H345.9z"><title>S2, fichier malveillant, refus – Attente voulue : 20,0 s</title></path>
+<text x="447.9" y="235">36,2 s</text>
+<text x="258" y="269" text-anchor="end">S3, compte suspect, IA en panne</text>
+<path class="a" d="M270.0 255H330.2q0 0 0 0V275q0 0 0 0H270.0z"><title>S3, compte suspect, IA en panne – Travail du workflow : 13,2 s</title></path>
+<path class="b" d="M332.2 255H539.9q4 0 4 4V271q0 4 -4 4H332.2z"><title>S3, compte suspect, IA en panne – Attente voulue : 45,0 s</title></path>
+<text x="551.9" y="269">58,3 s</text>
+<text x="258" y="303" text-anchor="end">S3, compte suspect, accord</text>
+<path class="a" d="M270.0 289H340.7q0 0 0 0V309q0 0 0 0H270.0z"><title>S3, compte suspect, accord – Travail du workflow : 15,5 s</title></path>
+<path class="b" d="M342.7 289H550.3q4 0 4 4V305q0 4 -4 4H342.7z"><title>S3, compte suspect, accord – Attente voulue : 45,0 s</title></path>
+<text x="562.3" y="303">60,5 s</text>
+<text x="258" y="337" text-anchor="end">S3, administration ordinaire</text>
+<path class="a" d="M270.0 323H344.2q0 0 0 0V343q0 0 0 0H270.0z"><title>S3, administration ordinaire – Travail du workflow : 16,2 s</title></path>
+<path class="b" d="M346.2 323H553.9q4 0 4 4V339q0 4 -4 4H346.2z"><title>S3, administration ordinaire – Attente voulue : 45,0 s</title></path>
+<text x="565.9" y="337">61,3 s</text>
+</svg>
